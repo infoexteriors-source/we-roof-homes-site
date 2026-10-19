@@ -13,8 +13,10 @@
  *     short periods, per-month for long ones), and every list follows its cursor,
  *     so a site with more than 1,000 counters is no longer silently cut off.
  *
- * Keys written before metadata existed are read once with a get and rewritten
- * with metadata in the background, so they heal on first read.
+ * Keys written before metadata existed are read with a get and rewritten with
+ * metadata after the response (up to 100 per request), so they heal over the first few reads. A site
+ * with thousands of old keys should wrap the KV in a bulk-get reader first (see
+ * JB Athletics' healingKV in src/console/updatesStats.ts).
  */
 
 type KV = {
@@ -28,6 +30,7 @@ type KV = {
 };
 
 const TTL = 60 * 60 * 24 * 400; // keep 400 days, then age out
+const HEAL_PER_REQUEST = 100;
 
 /** Increment a counter, keeping its count in metadata so lists can read it. */
 export async function bumpCounter(kv: KV, key: string): Promise<void> {
@@ -103,14 +106,24 @@ export async function readCounters(
     if (typeof n === "number") entries.push([k.name, n]);
     else legacy.push(k);
   }
-  const heal: Promise<unknown>[] = [];
+  // Old keys: read now (bulk where the KV wrapper supports it), but rewrite them
+  // with metadata only AFTER the answer is sent, two at a time. A Worker has ~6
+  // KV connections; 300 rewrites in the request queued everything else behind
+  // them (13 s on JB's first load). At most HEAL_PER_REQUEST per request, since
+  // background work is cut off ~30 s after the response.
+  const toHeal: { name: string; n: number; expiration?: number }[] = [];
   await pool(legacy, 6, async (k) => {
     const n = parseInt((await kv.get(k.name)) || "0", 10) || 0;
     entries.push([k.name, n]);
-    // Rewrite with metadata, keeping the original expiry.
-    const opts = k.expiration ? { expiration: k.expiration, metadata: { n } } : { expirationTtl: TTL, metadata: { n } };
-    heal.push(kv.put(k.name, String(n), opts).catch(() => {}));
+    toHeal.push({ name: k.name, n, expiration: k.expiration });
   });
-  if (heal.length) (waitUntil ? waitUntil(Promise.all(heal)) : await Promise.all(heal));
+  if (toHeal.length) {
+    const heal = () => pool(toHeal.slice(0, HEAL_PER_REQUEST), 2, async (k) => {
+      // Keep the original expiry.
+      const opts = k.expiration ? { expiration: k.expiration, metadata: { n: k.n } } : { expirationTtl: TTL, metadata: { n: k.n } };
+      await kv.put(k.name, String(k.n), opts).catch(() => {});
+    });
+    if (waitUntil) waitUntil(heal()); else await heal();
+  }
   return { entries, firstDay, healed: legacy.length };
 }

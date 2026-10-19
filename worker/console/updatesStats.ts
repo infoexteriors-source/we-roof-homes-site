@@ -17,7 +17,11 @@ import { localDate, localMidnight, nextDay, prevDay, zoneOf } from "./tz";
 // Analytics GraphQL budget is per ACCOUNT across every client console — a
 // short TTL multiplied by nine range buttons is what drained it.
 // One minute: a new lead shows on Results almost at once, not up to an hour later.
-const CACHE_SECONDS = 60;
+/** The edge keeps a copy for a day, but it is only served as current for
+ *  FRESH_SECONDS: an older copy is shown at once and rebuilt in the background,
+ *  and the page fetches again a moment later to pick up the new numbers. */
+const CACHE_SECONDS = 86_400;
+const FRESH_SECONDS = 120;
 
 /** Bump whenever the response shape changes. The edge cache is keyed by URL,
  *  so without this a deploy keeps serving the previous shape for up to
@@ -91,12 +95,20 @@ function noStore(r: Response): Response {
   return new Response(r.body, { status: r.status, headers: h });
 }
 
+/** How old the numbers are, so the page knows to fetch again once a rebuild lands. */
+function withAge(r: Response, ageS: number): Response {
+  const h = new Headers(r.headers);
+  h.set("X-Stats-Age", String(ageS));
+  h.set("Access-Control-Expose-Headers", "X-Stats-Age");
+  return new Response(r.body, { status: r.status, headers: h });
+}
+
 function json(body: unknown, status = 200, cache = false): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       "Content-Type": "application/json",
-      ...(cache ? { "Cache-Control": `public, max-age=${CACHE_SECONDS}` } : {}),
+      ...(cache ? { "Cache-Control": `public, max-age=${CACHE_SECONDS}`, "X-Built-At": String(Date.now()) } : {}),
     },
   });
 }
@@ -334,13 +346,15 @@ async function readRankings(env: Env): Promise<unknown | null> {
   }
 }
 
-export async function handleUpdatesStats(env: Env, request: Request, ctx?: ExecutionContext): Promise<Response> {
+export async function handleUpdatesStats(env: Env, request: Request, ctx?: ExecutionContext, force = false): Promise<Response> {
   const { from, to, tz } = range(new URL(request.url));
   const cache = caches.default;
   // The range has to be in the cache key, or every range serves the first one.
   const key = new Request(`https://stats.local/v${SHAPE_VERSION}/api/updates-stats?ttl=60&from=${from}&to=${to}&tz=${encodeURIComponent(tz)}`);
-  const hit = await cache.match(key);
+  const hit = force ? undefined : await cache.match(key);
   if (hit) {
+    const ageS = Math.round((Date.now() - (Number(hit.headers.get("X-Built-At")) || 0)) / 1000);
+    if (ageS > FRESH_SECONDS && ctx) ctx.waitUntil(handleUpdatesStats(env, request, ctx, true).catch(() => undefined));
     // Rankings are published on their own schedule and must not wait out the
     // stats cache (the edge kept one for 4 hours, not 15 minutes), so the
     // snapshot is always read fresh on top of the cached numbers.
@@ -351,7 +365,7 @@ export async function handleUpdatesStats(env: Env, request: Request, ctx?: Execu
     } catch {
       // keep whatever was cached
     }
-    return noStore(json(body));
+    return withAge(noStore(json(body)), ageS);
   }
 
   // NB: `request:` keys in STORE are the client's CHANGE REQUESTS from the

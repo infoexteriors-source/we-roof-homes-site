@@ -10,6 +10,8 @@ const primaryServices = [
   ["Roofing", "/services/roof-replacement"],
   ["Siding", "/services/siding"],
   ["Gutters", "/services/gutters"],
+  // Eric's request (2026-10-30): the storm/insurance page gets its own top-nav tab.
+  ["Insurance claims", "/insurance-claims"],
 ] as const;
 
 const utilityLinks = [
@@ -33,7 +35,7 @@ const aboutLinks = [
 
 function isActive(pathname: string, href: string) {
   if (href === "/services/roof-replacement") {
-    return pathname === href || ["roof-repair", "roof-inspection", "storm-damage", "insurance-assistance"].some((slug) => pathname === `/services/${slug}`);
+    return pathname === href || ["roof-repair", "roof-inspection", "storm-damage"].some((slug) => pathname === `/services/${slug}`);
   }
   return pathname === href || pathname.startsWith(`${href}/`);
 }

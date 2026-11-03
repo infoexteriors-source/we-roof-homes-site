@@ -352,3 +352,9 @@ body { font-size: 16px; }
 .prose .local-area-nearby { padding: clamp(24px, 3vw, 36px); background: oklch(.93 .03 150); border-radius: 4px; }
 .prose .local-area-nearby h2 { margin-top: 0; }
 @media (max-width: 900px) { .page-hero-panel { aspect-ratio: 1.8; border-radius: 4px 4px 32px 4px; } }
+
+/* 2026-11-03: town list pushed the home page 4px sideways at 320px (mobile overflow audit).
+   minmax(0,1fr) lets the columns shrink; long town names wrap instead of widening the grid. */
+.area-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.area-list a { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 359px) { .area-list a { font-size: 21px; } }

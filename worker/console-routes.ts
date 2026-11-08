@@ -6,7 +6,8 @@
  *
  * Collision rule: his inspection form POSTs /api/leads (Next route). The
  * console's Leads tab only GETs /api/leads and PATCHes /api/leads/<id>, so the
- * method decides. Never route a POST to /api/leads here.
+ * method decides. Never route a POST to /api/leads here. (/api/leads/stage is a
+ * different path: the stage writer, never his form.)
  */
 import type { Env } from "./env";
 import { recordView } from "./console/analytics";
@@ -17,7 +18,9 @@ import { handleRankings } from "./console/rankings";
 import { handleGoals } from "./console/goals";
 import { handleMyRequests, handleRequest, handleRequestsList } from "./console/requests";
 import { handleUpdatesStats } from "./console/updatesStats";
-import { handleLeads, handleLeadPatch, handleLeadUpdate } from "./console/leads";
+// Sales pipeline (2026-11-08): stage fields, counts and pickers on GET, stage
+// writer on PATCH, plus /api/leads/stage and /api/sales-rows. Wraps leads.ts.
+import { handleLeadsSales, handleLeadPatchSales, handleLeadUpdateSales, handleLeadStage, handleSalesRows } from "./console/sales";
 import { handleSeen } from "./console/seen";
 
 const ASSET_EXT = /\.(css|js|png|jpe?g|webp|svg|ico|xml|txt|mp4|vtt|woff2?|json|map|pdf)$/i;
@@ -58,9 +61,13 @@ export async function handleConsole(request: Request, env: Env, ctx: ExecutionCo
   if (p === "/api/requests" && m === "GET") return handleRequestsList(env, request);
   if (p === "/api/updates-stats" && m === "GET") return handleUpdatesStats(env, request, ctx);
   // Leads fail closed (console/leads.ts): no verified Access session, no data.
-  if (p === "/api/leads" && m === "GET") return handleLeads(env, request);
-  if (p === "/api/leads" && m === "PATCH") return handleLeadPatch(env, request);
-  if (p.startsWith("/api/leads/") && m === "PATCH") return handleLeadUpdate(env, request, p.slice("/api/leads/".length));
+  if (p === "/api/leads" && m === "GET") return handleLeadsSales(env, request);
+  if (p === "/api/leads" && m === "PATCH") return handleLeadPatchSales(env, request);
+  // Stage writer for Tegora OS automations (service token) or the signed-in owner. Not a form.
+  if (p === "/api/leads/stage" && m === "POST") return handleLeadStage(env, request);
+  if (p.startsWith("/api/leads/") && m === "PATCH") return handleLeadUpdateSales(env, request, p.slice("/api/leads/".length));
+  // Scorecard rows, no personal data: Tegora OS with CONSOLE_TOKEN, or the signed-in page.
+  if (p === "/api/sales-rows" && m === "GET") return handleSalesRows(env, request);
 
   // Not console traffic: let the site answer (countView runs after it has).
   return null;

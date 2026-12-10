@@ -33,10 +33,10 @@ const core: Record<
     eyebrow: "ROOFING & EXTERIOR SERVICES",
   },
   "commercial-roofing": {
-    seoTitle: "Commercial Roofing Contractor in Maryland",
+    seoTitle: "Commercial Roofing in Silver Spring, MD",
     title: "Commercial roofing with a clear plan.",
     description: "Explore TPO, EPDM, metal, asphalt and flat roofing services for Maryland commercial properties. Request a site-specific WeRoof assessment.",
-    eyebrow: "COMMERCIAL ROOFING IN MARYLAND",
+    eyebrow: "COMMERCIAL ROOFING IN SILVER SPRING, MD",
   },
   financing: {
     seoTitle: "Roof Financing in Maryland: $0 Down Options",
@@ -49,7 +49,7 @@ const core: Record<
     seoTitle: "Contact Us: Free Roof Inspection & Estimate",
     title: "Let’s take a look at your roof.",
     description:
-      "Request a free roof inspection and estimate from WeRoof. Call (240) 795-9365 or tell us about your Maryland home.",
+      "Request a free roof inspection and estimate from WeRoof. Call (240) 667-5275 or tell us about your Maryland home.",
     eyebrow: "YOUR NEXT STEP STARTS HERE",
   },
   "service-areas": {
@@ -182,12 +182,15 @@ export async function generateMetadata({
     title,
     description: item.description,
     alternates: { canonical: path },
-    openGraph: { title: `${title} | WeRoof`, description: item.description, url: path, type: page?.kind === "article" ? "article" : "website" },
-    twitter: { card: "summary_large_image", title: `${title} | WeRoof`, description: item.description },
+    openGraph: { title: `${title} | We Roof Homes`, description: item.description, url: path, type: page?.kind === "article" ? "article" : "website" },
+    twitter: { card: "summary_large_image", title: `${title} | We Roof Homes`, description: item.description },
     robots: {
       index:
         process.env.SITE_LAUNCH_READY === "true" &&
-        slug[0] !== "thank-you",
+        slug[0] !== "thank-you" &&
+        // Tegora: a town page is indexed only once it has verified local content.
+        // The ~180 generated pages are near-identical and stay noindex (still followed).
+        !(page?.kind === "location" && page.verified !== true),
       follow: true,
     },
   };
@@ -228,7 +231,7 @@ export default async function Page({
           ) : null}
           <span aria-current="page">{page?.title || sectionLabels[key] || searchTitle(item).split(":")[0]}</span>
         </nav>
-        {page ? <><p className="eyebrow">{item.eyebrow}</p><h1>{item.title}</h1></> : <h1><span className="eyebrow page-kicker">{item.eyebrow}</span>{" "}{item.title}</h1>}
+        {page ? <><p className="eyebrow">{item.eyebrow}</p><h1>{page.h1 || item.title}</h1></> : <h1><span className="eyebrow page-kicker">{item.eyebrow}</span>{" "}{item.title}</h1>}
         <p className="intro">{page?.intro || item.description}</p>
         {(visualHero || key === "commercial-roofing") && key !== "about" && <div className="page-hero-actions"><Link className="button" href={key === "commercial-roofing" ? `${page ? "#request-inspection" : "/contact?service=Commercial%20roofing#request-inspection"}` : "/contact#request-inspection"}>Get my free estimate</Link>{page?.slug === "roof-replacement" && <Link className="text-link" href="/roof-cost-calculator">Estimate my cost</Link>}<a className="text-link" href={key === "services" && !page ? "#explore-services" : "#page-content"}>{key === "services" && !page ? "Explore services" : "Learn what to expect"}</a></div>}
         {page?.kind === "article" && (
@@ -279,6 +282,13 @@ export default async function Page({
                 )}
               </section>
             ))}
+            {page.faqs?.length ? (
+              <section id="local-questions">
+                <h2>Common questions</h2>
+                <FAQs items={page.faqs} />
+                <JsonLd data={faqSchema(page.faqs)} />
+              </section>
+            ) : null}
             {page.sources && (
               <section>
                 <h2>Further reading</h2>
@@ -666,6 +676,10 @@ export default async function Page({
                   apply. Reply STOP to stop texts or HELP for assistance. You
                   may also contact us to update your communication preferences.
                 </p>
+                <p>
+                  We do not share mobile numbers or SMS consent with third
+                  parties or affiliates for marketing or promotional purposes.
+                </p>
               </section>
               <section>
                 <h2>Analytics and website storage</h2>
@@ -713,6 +727,19 @@ export default async function Page({
                   not WeRoof. Their availability and ordering may change, and
                   Google returns only a limited selection here. Google Maps
                   content is subject to the <a href="https://www.google.com/help/terms_maps/">Google Maps terms</a>.
+                </p>
+              </section>
+              <section>
+                <h2>Text messages</h2>
+                <p>
+                  If you opt in on our website, WeRoof LLC may text you about
+                  your inspection request, estimate and appointments. Consent
+                  is not a condition of purchase. Message frequency varies.
+                  Message and data rates may apply. Reply STOP to opt out or
+                  HELP for help. Carriers are not liable for delayed or
+                  undelivered messages. See our{" "}
+                  <a href="/privacy-policy">Privacy Policy</a> for how we
+                  handle your information.
                 </p>
               </section>
               <section>

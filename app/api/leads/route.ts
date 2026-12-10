@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { leadSchema, rateLimit, deliverLead } from "@/lib/leads";
 import { business } from "@/lib/content";
 import { isAllowedFormOrigin } from "@/lib/form-origin";
+import { clientIp } from "@/lib/platform";
 export const runtime = "nodejs";
 function respond(
   status: number,
@@ -57,9 +58,7 @@ export async function POST(request: NextRequest) {
     if (lead.website)
       return respond(400, "Unable to accept this request.", json, request);
     const ip =
-      request.headers.get("x-vercel-forwarded-for")?.split(",")[0] ||
-      request.headers.get("x-forwarded-for")?.split(",")[0] ||
-      "local";
+      clientIp(request);
     if (!(await rateLimit(ip)))
       return respond(
         429,
@@ -109,13 +108,15 @@ export async function POST(request: NextRequest) {
       { ok: true, id },
       { headers: { "Cache-Control": "no-store" } },
     );
-  } catch {
+  } catch (err) {
+    // The error message names the failing step (rate limit, CRM, config), never the lead.
     console.error(
       "Lead request could not be delivered; no personal data logged.",
+      err instanceof Error ? err.message : "unknown",
     );
     return respond(
       503,
-      "Your request was not delivered. Please retry or call (240) 795-9365.",
+      "Your request was not delivered. Please retry or call (240) 667-5275.",
       json,
       request,
     );

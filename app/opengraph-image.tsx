@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 export const runtime = "nodejs";
-export const alt = "WeRoof. Strong roofs. Straight answers.";
+export const alt = "We Roof Homes. We roof homes, so you can have peace of mind.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export default function Image() {
@@ -28,12 +28,12 @@ export default function Image() {
         <strong style={{ color: "#ff5559" }}>WeRoof</strong>
         <span>MARYLAND ROOFING & EXTERIORS</span>
       </div>
-      <div style={{ display:'flex',flexDirection:'column',fontSize: 85, fontWeight: 800, lineHeight: 1.05 }}>
-        <span>Strong roofs.</span>
-        <span>Straight answers.</span>
+      <div style={{ display:'flex',flexDirection:'column',fontSize: 64, fontWeight: 800, lineHeight: 1.05 }}>
+        <span>We roof homes,</span>
+        <span>so you can have peace of mind.</span>
       </div>
       <div style={{ display: "flex", fontSize: 27, color: "#c5d0b2" }}>
-        Free inspections & estimates · (240) 795-9365
+        Free inspections & estimates · (240) 667-5275
       </div>
     </div>,
     size,

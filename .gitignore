@@ -11,3 +11,6 @@ output/
 tmp/
 .claude/
 .vercel
+/dist/
+.vinext/
+.cloudflare/

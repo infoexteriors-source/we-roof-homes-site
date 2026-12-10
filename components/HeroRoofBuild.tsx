@@ -123,7 +123,7 @@ export function HeroRoofBuild() {
           <canvas ref={canvas} width={1280} height={720} />
         </div>
         <div className="wrap hero-build-copy">
-          <p className="eyebrow">How we build your roof</p>
+          <p className="eyebrow">How your roof is built</p>
           <h2 id="hero-build-title">Every layer,{" "}<br />in the right order.</h2>
           <ol className="hero-build-steps">
             {steps.map((step, i) => (

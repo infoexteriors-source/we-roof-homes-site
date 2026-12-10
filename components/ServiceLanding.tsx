@@ -23,15 +23,15 @@ const from = (e: { low: number; high: number }) => `${formatUsd(e.low)} – ${fo
 export const landings: Record<"siding" | "gutters", Landing> = {
   siding: {
     slug: "siding",
-    eyebrow: "Siding replacement in Maryland",
+    eyebrow: "Siding contractor in Silver Spring, MD",
     title: "New siding that protects and turns heads.",
-    intro: "We replace worn, cracked and faded siding with low-maintenance systems built to shed Maryland weather, and we handle the trim, wrap and flashing details that keep moisture out of your walls.",
+    intro: "We replace worn, cracked and faded siding with low-maintenance systems built to shed Maryland weather, and we handle the trim, wrap and flashing details that keep moisture out of your walls. Siding installation and siding replacement, start to finish.",
     optionsTitle: "Siding options for your home.",
     optionsIntro: "Every option is installed over new house wrap with flashed windows and doors. Price ranges are for a typical 2-story home, 1,750–2,500 sq ft.",
     options: [
-      { tag: "MOST POPULAR", featured: true, title: "CertainTeed Mainstreet vinyl", text: "Classic lap siding with a natural wood-grain texture and a wide range of colors.", points: ["Double 4″ clapboard and Dutch lap profiles", "Never needs painting", "Easy to clean with a garden hose"], price: from(estimateSiding({ ...typical, material: "vinyl", trim: false, shutters: false })) },
-      { tag: "EXTRA RIGIDITY", title: "Insulated / premium vinyl", text: "Thicker panels with a contoured foam backing for straighter walls and better impact resistance.", points: ["Flatter, more solid look", "Adds a layer of insulation", "Deeper color options"], price: from(estimateSiding({ ...typical, material: "insulated-vinyl", trim: false, shutters: false })) },
-      { tag: "PAINTED-WOOD LOOK", title: "Fiber cement", text: "A dense, non-combustible board that holds crisp lines and painted color.", points: ["Resists fire, pests and rot", "Available pre-finished", "A premium, traditional look"], price: from(estimateSiding({ ...typical, material: "fiber-cement", trim: false, shutters: false })) },
+      { tag: "MOST POPULAR", featured: true, title: "CertainTeed Mainstreet vinyl siding", text: "Classic lap siding with a natural wood-grain texture and a wide range of colors.", points: ["Double 4″ clapboard and Dutch lap profiles", "Never needs painting", "Easy to clean with a garden hose"], price: from(estimateSiding({ ...typical, material: "vinyl", trim: false, shutters: false })) },
+      { tag: "EXTRA RIGIDITY", title: "Insulated vinyl siding", text: "Thicker panels with a contoured foam backing for straighter walls and better impact resistance.", points: ["Flatter, more solid look", "Adds a layer of insulation", "Deeper color options"], price: from(estimateSiding({ ...typical, material: "insulated-vinyl", trim: false, shutters: false })) },
+      { tag: "PAINTED-WOOD LOOK", title: "Fiber cement siding", text: "A dense, non-combustible board that holds crisp lines and painted color.", points: ["Resists fire, pests and rot", "Available pre-finished", "A premium, traditional look"], price: from(estimateSiding({ ...typical, material: "fiber-cement", trim: false, shutters: false })) },
     ],
     calcTitle: "See your siding price in under a minute.",
     calcText: "Answer four quick questions for an instant, no-obligation price range.",
@@ -56,15 +56,15 @@ export const landings: Record<"siding" | "gutters", Landing> = {
   },
   gutters: {
     slug: "gutters",
-    eyebrow: "Seamless gutters in Maryland",
+    eyebrow: "Gutter service in Silver Spring, MD",
     title: "Seamless gutters that move water away.",
-    intro: "We form seamless aluminum gutters on site to fit your home, then plan every downspout so rainwater leaves the roof and clears the foundation.",
+    intro: "We form seamless aluminum gutters on site to fit your home, then plan every downspout so rainwater leaves the roof and clears the foundation. Seamless gutter installation, gutter replacement, guards and downspouts in one visit.",
     optionsTitle: "Gutter options for your home.",
     optionsIntro: "All gutters are formed on site with no seams along the run. Price ranges are for a typical 2-story home, 1,750–2,500 sq ft, hip roof.",
     options: [
       { tag: "MOST HOMES", featured: true, title: "5″ seamless K-style", text: "The standard for Maryland homes, sized for typical roof areas and slopes.", points: ["Formed on site to exact length", "Hidden hangers", "Many colors to match trim"], price: from(estimateGutters({ ...typical, shape: "hip", gutter: "5in", guards: false, removeOld: false })) },
       { tag: "MORE CAPACITY", title: "6″ seamless K-style", text: "Carries roughly 40% more water for large, steep or complex roofs.", points: ["Fewer overflow problems", "Larger 3×4 downspouts", "Good for long runs"], price: from(estimateGutters({ ...typical, shape: "hip", gutter: "6in", guards: false, removeOld: false })) },
-      { tag: "LESS CLEANING", title: `${gutterRates.guards.label}`, text: "Fine stainless mesh keeps leaves, needles and seeds out of the gutter.", points: ["Fits new or existing gutters", "Lets water in, keeps debris out", "Fewer trips up the ladder"], price: `Adds ${formatUsd(gutterRates.guards.low)}–${formatUsd(gutterRates.guards.high)} per foot` },
+      { tag: "LESS CLEANING", title: "Micro-mesh gutter guard installation", text: "Fine stainless mesh keeps leaves, needles and seeds out of the gutter.", points: ["Fits new or existing gutters", "Lets water in, keeps debris out", "Fewer trips up the ladder"], price: `Adds ${formatUsd(gutterRates.guards.low)}–${formatUsd(gutterRates.guards.high)} per foot` },
     ],
     calcTitle: "See your gutter price in under a minute.",
     calcText: "Answer five quick questions for an instant, no-obligation price range.",
@@ -73,7 +73,7 @@ export const landings: Record<"siding" | "gutters", Landing> = {
     signs: ["Water spilling over the edge during rain", "Sagging runs or gutters pulling off the fascia", "Leaking seams, rust or peeling paint", "Pooling water or erosion near the foundation", "Stains on siding below the gutters", "A damp basement after storms"],
     process: [
       { title: "Free inspection", text: "We check the fascia, roof edge, runs and where every downspout discharges." },
-      { title: "Written estimate", text: "You get gutter size, downspout layout, guards and removal in writing." },
+      { title: "Written estimate", text: "You get gutter size, downspout installation and layout, guards and removal in writing." },
       { title: "Formed on site", text: "Each run is formed on site to length, so there are no seams along it to leak." },
       { title: "Water test", text: "We check the pitch and flow and clean up before we leave." },
     ],
@@ -99,8 +99,8 @@ export function ServiceLanding({ slug }: { slug: "siding" | "gutters" }) {
         <div className="wrap page-hero-grid">
           <div className="page-hero-copy">
             <nav className="breadcrumbs" aria-label="Breadcrumb"><Link href="/">Home</Link> / <Link href="/services">Services</Link> / <span aria-current="page">{slug === "siding" ? "Siding" : "Gutters"}</span></nav>
-            <p className="eyebrow">{l.eyebrow.toUpperCase()}</p>
-            <h1>{l.title}</h1>
+            {/* The kicker sits inside the H1 so the heading names the city (Core 30 C8), as on the core pages. */}
+            <h1><span className="eyebrow page-kicker">{l.eyebrow.toUpperCase()}</span>{" "}{l.title}</h1>
             <p className="intro">{l.intro}</p>
             <div className="page-hero-actions">
               <Link className="button" href="#request-inspection">Get my free estimate</Link>

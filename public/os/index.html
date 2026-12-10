@@ -257,15 +257,25 @@ var REFERRER_NAMES = {
 };
 function refName(h){ return REFERRER_NAMES[h] || h; }
 
-function bars(tid,items,label,emptyMsg){
+// `extra` adds trailing rows the named list cannot cover, as [label, count]
+// pairs. They carry no bar on purpose: "Direct or unknown" is normally larger
+// than every named source put together, and scaling the bars to it flattens
+// the real ones to nothing. Keeping them in the table is what makes the rows
+// add up to the period's total views, instead of accounting for a handful out
+// of hundreds and looking broken.
+function bars(tid,items,label,emptyMsg,extra){
   var tb=document.querySelector('#'+tid+' tbody');
-  if(!items||!items.length){tb.innerHTML='<tr><td><div class="empty" style="padding:18px 6px">'+esc(emptyMsg)+'</div></td></tr>';return;}
-  var max=Math.max.apply(null,items.map(function(x){return x.views;}));
+  items=items||[];
+  var rest=(extra||[]).filter(function(e){return e[1]>0;}).map(function(e){
+    return '<tr><td class="path" style="opacity:.62">'+esc(e[0])+'</td><td class="barcell"></td><td class="num" style="opacity:.62">'+e[1]+'</td></tr>';
+  }).join('');
+  if(!items.length&&!rest){tb.innerHTML='<tr><td><div class="empty" style="padding:18px 6px">'+esc(emptyMsg)+'</div></td></tr>';return;}
+  var max=items.length?Math.max.apply(null,items.map(function(x){return x.views;})):1;
   tb.innerHTML=items.map(function(x){
     var raw=x[label], shown=(label==='host')?refName(raw):raw;
     var title=(shown!==raw)?' title="'+esc(raw)+'"':'';
     return '<tr><td class="path"'+title+'>'+esc(shown)+'</td><td class="barcell"><div class="bar"><i style="width:'+(x.views/max*100).toFixed(1)+'%"></i></div></td><td class="num">'+x.views+'</td></tr>';
-  }).join('');
+  }).join('')+rest;
 }
 
 function render(d){
@@ -332,7 +342,7 @@ function render(d){
       :'Page views on your website each day.';
     viewsChart(measured,'No visits recorded in this period');
     bars('tPages',d.topPages,'path','Nothing recorded in this period.');
-    bars('tRefs',d.topReferrers,'host','Nothing recorded in this period.');
+    bars('tRefs',d.topReferrers,'host','Nothing recorded in this period.',[['Other websites',d.otherReferrers||0],['Direct or unknown',d.directViews||0]]);
     // Cloudflare keeps the per-page and per-referrer detail for a shorter time
     // than the daily totals, so on a long range these two panels cover less
     // than the dates in the header. Say so rather than let them look wrong.
@@ -346,6 +356,15 @@ function render(d){
           el.hidden = false;
         } else { el.hidden = true; }
       });
+      // Say what the "Direct or unknown" row is and that the rows now account
+      // for every view. Appended rather than assigned so it sits alongside the
+      // detail-window note above instead of replacing it.
+      var rn = document.getElementById('tRefsNote');
+      if (rn && ((d.directViews||0) > 0 || (d.otherReferrers||0) > 0)) {
+        var msg = '\u201CDirect or unknown\u201D is a visit where the browser didn\u2019t say where it came from: someone typed your address, used a bookmark, or tapped a link in an app or an email. These rows add up to all ' + d.views + ' views in this period.';
+        rn.textContent = rn.hidden ? msg : rn.textContent + ' ' + msg;
+        rn.hidden = false;
+      }
     } catch(e){}
   }else{
     ['kVisitors','kViews','kConv'].forEach(function(id){$(id).textContent='—';});

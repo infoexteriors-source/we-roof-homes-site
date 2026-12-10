@@ -17,16 +17,16 @@ import "./brand-kit.css";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Maryland Roofing Contractor | Roof Replacement & Repair | WeRoof",
-    template: "%s | WeRoof",
+    default: "Silver Spring Roofing Contractor | We Roof Homes",
+    template: "%s | We Roof Homes",
   },
   description:
     "Locally owned Silver Spring roofer (MHIC #164924). Roof replacement, repair, siding and gutters across Maryland. Free inspection and written estimate.",
   robots: { index: process.env.SITE_LAUNCH_READY === "true", follow: true },
-  applicationName: "WeRoof",
+  applicationName: "We Roof Homes",
   formatDetection: { telephone: true },
   openGraph: {
-    siteName: "WeRoof",
+    siteName: "We Roof Homes",
     type: "website",
     locale: "en_US",
     images: [{ url: "/opengraph-image", width: 1200, height: 630 }],
@@ -58,7 +58,11 @@ export default function RootLayout({
                 "@type": "RoofingContractor",
                 "@id": `${siteUrl}/#business`,
                 name: business.name,
+                alternateName: business.shortName,
                 legalName: business.legalName,
+                // The Google Business Profile (CID 15457695933644111948).
+                hasMap: "https://www.google.com/maps?cid=15457695933644111948",
+                sameAs: ["https://www.google.com/maps?cid=15457695933644111948"],
                 url: siteUrl,
                 telephone: business.tel,
                 email: business.email,
@@ -96,7 +100,7 @@ export default function RootLayout({
               {
                 "@type": "WebSite",
                 "@id": `${siteUrl}/#website`,
-                name: "WeRoof",
+                name: "We Roof Homes",
                 url: siteUrl,
                 publisher: { "@id": `${siteUrl}/#business` },
                 inLanguage: "en-US",

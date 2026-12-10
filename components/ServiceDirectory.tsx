@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ContentPage } from "@/lib/content";
+import { serviceHref, type ContentPage } from "@/lib/content";
 
 const groups = [
   { id: "repair", number: "01", title: "Fix what’s happening now.", text: "A leak, missing shingles, or damage after a storm? Start with an inspection and understand your options.", slugs: ["roof-repair", "storm-damage", "insurance-assistance"] },
@@ -28,7 +28,7 @@ export function ServiceDirectory({ services }: { services: ContentPage[] }) {
           </div>
           <div className="service-lane-links">
             {group.slugs.map((slug) => services.find((service) => service.slug === slug)).filter((service): service is ContentPage => Boolean(service)).map((service) => (
-              <Link key={service.slug} href={`/services/${service.slug}`}>
+              <Link key={service.slug} href={serviceHref(service.slug)}>
                 <div><h3>{service.title.replace(" in Maryland", "")}</h3><p>{service.description}</p></div>
               </Link>
             ))}

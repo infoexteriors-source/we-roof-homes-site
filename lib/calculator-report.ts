@@ -60,7 +60,7 @@ export async function createCalculatorReport(input: CalculatorLead): Promise<Uin
     text(page, "WeRoof", left, 720, 20, bold, red);
   }
   text(page, "MARYLAND HOMES. COVERED.", right - 186, 735, 9, bold, muted);
-  text(page, "(240) 795-9365", right - 100, 714, 10, regular, ink);
+  text(page, "(240) 667-5275", right - 100, 714, 10, regular, ink);
   page.drawLine({ start: { x: left, y: 679 }, end: { x: right, y: 679 }, thickness: 1, color: line });
 
   text(page, "YOUR PROJECT PLANNING REPORT", left, 650, 9, bold, red);
@@ -146,7 +146,7 @@ export async function createCalculatorReport(input: CalculatorLead): Promise<Uin
     if (project.unknowns.length) paragraph(`Assumptions to confirm: ${project.unknowns.map((key) => key === "shape" ? "gable roof shape" : "moderate roof slope").join("; ")}.`, 9);
     cursor -= 5;
     text(detailPage, "Your next step", left, cursor, 16, bold); cursor -= 24;
-    paragraph(project.inspectionRequested ? "You requested a free inspection. WeRoof will contact you to arrange a time. This is not a booked appointment." : "Call (240) 795-9365 for a free inspection and a written scope with confirmed pricing.");
+    paragraph(project.inspectionRequested ? "You requested a free inspection. WeRoof will contact you to arrange a time. This is not a booked appointment." : "Call (240) 667-5275 for a free inspection and a written scope with confirmed pricing.");
     paragraph(`Preferred follow-up: ${project.contactMethod}, ${project.contactTime.toLowerCase()}. No SMS enrollment.`, 9);
     text(detailPage, "PLANNING REPORT / NOT A CONTRACT OR MEASUREMENT REPORT", left, 42, 8, bold, red);
     text(detailPage, "2 / 2", right - 20, 24, 8, regular, muted);

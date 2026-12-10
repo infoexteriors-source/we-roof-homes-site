@@ -24,9 +24,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       "/siding-cost-calculator",
       "/gutter-cost-calculator",
     ],
-    ...c.services.map((p) => `/services/${p.slug}`),
+    "/insurance-claims",
+    // insurance-assistance 301s to /insurance-claims, so it is not listed.
+    ...c.services.filter((p) => p.slug !== "insurance-assistance").map((p) => `/services/${p.slug}`),
     ...c.commercialServices.map((p) => `/commercial-roofing/${p.slug}`),
-    ...serviceAreas.map((p) => `/service-areas/${p.slug}`),
+    // Tegora: only verified town pages; the rest are noindex and must not be listed.
+    ...c.locations.filter((p) => p.verified === true && serviceAreas.some((a) => a.slug === p.slug)).map((p) => `/service-areas/${p.slug}`),
     ...c.articles.map((p) => `/resources/${p.slug}`),
   ].map((path) => ({
     url: `${siteUrl}${path}`,

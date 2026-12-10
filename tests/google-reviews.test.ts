@@ -37,3 +37,10 @@ test("does not attribute another company or unsafe review links to WeRoof", () =
   const result = parseGooglePlace({ ...valid, reviews: [{ ...valid.reviews[0], googleMapsUri: "javascript:alert(1)" }] });
   assert.equal(result?.reviews.length, 0);
 });
+
+test("hides reviews written by the build team but keeps Google's totals", () => {
+  const own = { ...valid.reviews[0], name: "places/example/reviews/two", authorAttribution: { ...valid.reviews[0].authorAttribution, displayName: "Andrew Delgado" } };
+  const result = parseGooglePlace({ ...valid, reviews: [valid.reviews[0], own] });
+  assert.deepEqual(result?.reviews.map((r) => r.author), ["A homeowner"]);
+  assert.equal(result?.count, 37);
+});

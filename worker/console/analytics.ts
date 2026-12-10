@@ -11,13 +11,21 @@ import { bumpCounter } from "./counters";
  */
 const BOT = /bot|crawler|spider|crawling|slurp|bingpreview|headless|curl|wget|python-requests|monitor|pingdom|uptime|lighthouse|tegora/i;
 
+/** Never a visitor: Tegora's own tools (they name themselves "tegora"), Cloudflare's
+ *  headless browser, or anyone signed in to the console (the owner, Tegora staff). */
+function isOurs(request: Request): boolean {
+  const h = request.headers;
+  if (h.has("cf-brapi-devtools") || h.has("cf-biso-devtools") || h.has("signature-agent")) return true;
+  return /(?:^|;\s*)(?:CF_Authorization|agc_owner)=/.test(h.get("Cookie") || "");
+}
+
 /** Same value and 400-day expiry as before; the count also rides in key
  *  metadata so the Results page reads a whole period in one list (counters.ts). */
 const bump = (env: Env, key: string) => bumpCounter(env.STORE, key);
 
 export async function recordView(env: Env, request: Request, pathname: string): Promise<void> {
   const ua = request.headers.get("User-Agent") || "";
-  if (!ua || BOT.test(ua)) return;
+  if (!ua || BOT.test(ua) || isOurs(request)) return;
   const day = new Date().toISOString().slice(0, 10);
   const path = pathname.length > 60 ? pathname.slice(0, 60) : pathname;
   const jobs = [bump(env, `stats:day:${day}`), bump(env, `stats:path:${day}:${path}`)];

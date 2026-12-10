@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
-import { business, services, siteUrl, type ContentPage } from "@/lib/content";
+import { business, serviceHref, services, siteUrl, type ContentPage } from "@/lib/content";
 export function ArrowLink({
   href,
   children,
@@ -28,9 +28,9 @@ export function Footer() {
             />
           </Link>
           <h2>
-            Strong roofs.
+            We roof homes,
             <br />
-            Straight answers.
+            so you can have peace of mind.
           </h2>
           <a className="footer-phone" href={`tel:${business.tel}`}>
             {business.phone}
@@ -39,7 +39,7 @@ export function Footer() {
         <div>
           <h3>For your home</h3>
           {services.map((s) => (
-            <Link key={s.slug} href={`/services/${s.slug}`}>
+            <Link key={s.slug} href={serviceHref(s.slug)}>
               {s.title.replace(" in Maryland", "").replace("Free ", "")}
             </Link>
           ))}
@@ -67,6 +67,8 @@ export function Footer() {
         <div>
           <h3>Based in Silver Spring</h3>
           <p>
+            {business.name}
+            <br />
             {business.address}
             <br />
             {business.city}, {business.state} {business.zip}
@@ -77,7 +79,7 @@ export function Footer() {
       </div>
       <div className="wrap footer-bottom">
         <span>
-          © {new Date().getFullYear()} WeRoof LLC. All rights reserved.
+          © {new Date().getFullYear()} {business.name} ({business.legalName}). All rights reserved.
         </span>
         <div>
           <Link href="/privacy-policy">Privacy</Link>

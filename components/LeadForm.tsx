@@ -72,6 +72,7 @@ export function LeadForm({
       )
         widgetId.current = window.turnstile.render(widget.current, {
           sitekey: key,
+          appearance: "interaction-only",
           callback: (t: string) => setToken(t),
           "expired-callback": () => setToken(""),
           "error-callback": () => setToken(""),
@@ -256,7 +257,7 @@ export function LeadForm({
           <label className="check">
             <input type="checkbox" name="smsConsent" />{" "}
             <span>
-              Text me about my request (optional). Message frequency varies. Message and
+              Text me about my request from We Roof Homes (optional). Message frequency varies. Message and
               data rates may apply. Reply STOP to opt out or HELP for help.
               Consent is not a condition of purchase.
             </span>

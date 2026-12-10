@@ -28,7 +28,8 @@ const FRESH_SECONDS = 120;
  *  CACHE_SECONDS. The page requests ?v= with the same number for the browser
  *  cache, which has the same problem. */
 // 8 (2026-10-10): added calls, taps on the phone number.
-const SHAPE_VERSION = 8;
+// Bumped to 9 on 2026-11-04: referrer panel gained otherReferrers + directViews.
+const SHAPE_VERSION = 9;
 
 /** First day phone taps were counted; earlier days are null, never 0. */
 const CALLS_SINCE = "2026-10-15";  // We Roof Homes launch day; calls counted from the Twilio line + phone taps
@@ -66,6 +67,12 @@ interface Stats {
   busiestDay: string | null;
   topPages: { path: string; views: number }[];
   topReferrers: { host: string; views: number }[];
+  /** Referred views past the top six, so the panel's rows still add to `views`. */
+  otherReferrers: number;
+  /** Views the browser sent no Referer for: a typed address, a bookmark, or a
+   *  tap from an app or an email. Its own row on the panel, because dropping
+   *  it made the table account for a handful of views out of hundreds. */
+  directViews: number;
   /** Quote requests Jobber holds but could not date — real, but not
    *  attributable to a day, so excluded from range counts and said so. */
   leadsUndated: number;
@@ -253,7 +260,7 @@ async function readRum(env: Env, from: string, to: string, tz: string): Promise<
   const q = `query($acct: string!, $tag: string!, $from: Time!, $dFrom: Time!, $to: Time!) {
     viewer { accounts(filter: { accountTag: $acct }) {
       byDay: rumPageloadEventsAdaptiveGroups(limit: 1000,
-        filter: { siteTag: $tag, datetime_geq: $from, datetime_lt: $to }) {
+        filter: { siteTag: $tag, datetime_geq: $from, datetime_lt: $to, AND: [{ requestPath_notlike: "/os%" }, { requestPath_notlike: "/updates%" }, { requestPath_notlike: "/api%" }] }) {
         count sum { visits } dimensions { date }
       }
       byPath: rumPageloadEventsAdaptiveGroups(limit: 20, orderBy: [count_DESC],
@@ -493,6 +500,8 @@ export async function handleUpdatesStats(env: Env, request: Request, ctx?: Execu
     busiestDay: busiest ? busiest[0] : null,
     topPages: top(paths, 8).map(([path, v]) => ({ path, views: v })),
     topReferrers: top(refs, 6).map(([host, v]) => ({ host, views: v })),
+    otherReferrers: Math.max(0, [...refs.values()].reduce((a, b) => a + b, 0) - top(refs, 6).reduce((a, [, v]) => a + v, 0)),
+    directViews: Math.max(0, views - [...refs.values()].reduce((a, b) => a + b, 0)),
     leadsUndated,
     trafficNote,
     detailSince,

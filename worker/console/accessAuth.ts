@@ -1,0 +1,102 @@
+/**
+ * Cloudflare Access session verification.
+ *
+ * Used to guard anything holding other people's personal data — the leads list
+ * above all. Three rules this is built around:
+ *
+ *  1. FAIL CLOSED. No valid session means no data, including when Access is
+ *     misconfigured or the team domain is unset. An endpoint that leaks on
+ *     misconfiguration is worse than one that is simply off.
+ *  2. VERIFY THE SIGNATURE. Access sets Cf-Access-Jwt-Assertion, but a header
+ *     is only trustworthy on a path Access actually covers. On a path it does
+ *     not cover, anyone can send that header themselves. So the signature is
+ *     checked against the team's public keys rather than trusting its presence.
+ *  3. The bearer token stays, for our own scripts.
+ */
+
+import type { Env } from "./env";
+
+interface Jwk { kid: string; kty: string; n: string; e: string; alg?: string }
+
+const CERTS_TTL_MS = 60 * 60 * 1000;
+let cachedCerts: { at: number; keys: Jwk[] } | null = null;
+
+function b64urlToBytes(s: string): Uint8Array {
+  const pad = s.replace(/-/g, "+").replace(/_/g, "/");
+  const bin = atob(pad + "=".repeat((4 - (pad.length % 4)) % 4));
+  return Uint8Array.from(bin, (c) => c.charCodeAt(0));
+}
+
+async function certs(team: string): Promise<Jwk[]> {
+  if (cachedCerts && Date.now() - cachedCerts.at < CERTS_TTL_MS) return cachedCerts.keys;
+  const res = await fetch(`https://${team}/cdn-cgi/access/certs`);
+  if (!res.ok) throw new Error(`certs ${res.status}`);
+  const body = (await res.json()) as { keys?: Jwk[] };
+  const keys = body.keys || [];
+  cachedCerts = { at: Date.now(), keys };
+  return keys;
+}
+
+export interface AccessUser { email: string }
+
+/**
+ * Returns the signed-in user, or null. Null always means "show nothing".
+ */
+export async function verifyAccess(env: Env, request: Request): Promise<AccessUser | null> {
+  const team = (env.ACCESS_TEAM_DOMAIN || "").trim();
+  const token =
+    request.headers.get("Cf-Access-Jwt-Assertion") ||
+    (request.headers.get("Cookie") || "").match(/CF_Authorization=([^;]+)/)?.[1] ||
+    "";
+  if (!team || !token) return null;
+
+  const parts = token.split(".");
+  if (parts.length !== 3) return null;
+
+  try {
+    const header = JSON.parse(new TextDecoder().decode(b64urlToBytes(parts[0]))) as { kid?: string };
+    const payload = JSON.parse(new TextDecoder().decode(b64urlToBytes(parts[1]))) as {
+      aud?: string | string[]; exp?: number; iss?: string; email?: string;
+    };
+
+    if (!payload.exp || payload.exp * 1000 < Date.now()) return null;
+    if (payload.iss !== `https://${team}`) return null;
+
+    // Checked when configured: without it, a token minted for any other app in
+    // the same Access team would be accepted here.
+    const wantAud = (env.ACCESS_AUD || "").trim();
+    if (wantAud) {
+      const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+      if (!aud.includes(wantAud)) return null;
+    }
+
+    const jwk = (await certs(team)).find((k) => k.kid === header.kid);
+    if (!jwk) return null;
+
+    const key = await crypto.subtle.importKey(
+      "jwk",
+      { kty: jwk.kty, n: jwk.n, e: jwk.e, alg: "RS256", ext: true },
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+    const ok = await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5",
+      key,
+      b64urlToBytes(parts[2]),
+      new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
+    );
+    if (!ok) return null;
+
+    return { email: payload.email || "signed-in user" };
+  } catch {
+    return null;
+  }
+}
+
+/** True for our own scripts calling with the bearer token. */
+export function hasServiceToken(env: Env, request: Request): boolean {
+  const expected = (env.LEADS_TOKEN || "").trim();
+  if (!expected) return false;
+  return (request.headers.get("Authorization") || "") === `Bearer ${expected}`;
+}

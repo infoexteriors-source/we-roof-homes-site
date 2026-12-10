@@ -3,6 +3,7 @@ import { z } from "zod";
 import { sendCalculatorWebhook } from "@/lib/calculator-leads";
 import { rateLimit } from "@/lib/leads";
 import { isAllowedFormOrigin } from "@/lib/form-origin";
+import { clientIp } from "@/lib/platform";
 
 export const runtime = "nodejs";
 const schema = z.object({
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
     let json; try { json = JSON.parse(body); } catch { return reply({ error: "Check your details." }, 400); }
     const parsed = schema.safeParse(json);
     if (!parsed.success || parsed.data.website) return reply({ error: "Check your contact and property details." }, 400);
-    const ip = request.headers.get("x-vercel-forwarded-for")?.split(",")[0] || request.headers.get("x-forwarded-for")?.split(",")[0] || "local";
+    const ip = clientIp(request);
     if (!(await rateLimit(ip))) return reply({ error: "Please wait a few minutes before trying again." }, 429);
     const input = parsed.data;
     if (process.env.TURNSTILE_SECRET_KEY) {
@@ -32,5 +33,5 @@ export async function POST(request: NextRequest) {
     } else if (process.env.NODE_ENV === "production") return reply({ error: "Online saving is unavailable. You can continue without sending your details yet." }, 503);
     await sendCalculatorWebhook({ id: `${input.submissionId}-draft`, journeyId: input.submissionId, type: "calculator_saved_interest", contact: { firstName: input.firstName, email: input.email.toLowerCase(), phone: input.phone, address: input.address, zip: input.zip }, consent: { projectFollowUp: true, sms: false, version: "2026-10-05" }, sourcePage: "/roof-cost-calculator", status: "Incomplete calculator; no estimate or report requested yet" });
     return reply({ accepted: true }, 200);
-  } catch { return reply({ error: "We couldn’t send your details to WeRoof. Continue below without sending, or try again." }, 503); }
+  } catch (err) { console.error("Calculator draft could not be delivered; no personal data logged.", err instanceof Error ? err.message : "unknown"); return reply({ error: "We couldn’t send your details to WeRoof. Continue below without sending, or try again." }, 503); }
 }

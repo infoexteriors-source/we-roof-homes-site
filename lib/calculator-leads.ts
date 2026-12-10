@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { z } from "zod";
+import { crmFetch } from "./platform";
 import { projectSchema } from "./calculator-project";
 import {
   estimateGutters, estimateRoof, estimateSiding, formatUsd, ratesAreDraft,
@@ -77,13 +78,14 @@ export function calculatorLeadPayload(input: CalculatorLead) {
   };
 }
 
-export async function deliverCalculatorLead(input: CalculatorLead, fetcher: typeof fetch = fetch) {
+export async function deliverCalculatorLead(input: CalculatorLead, fetcher?: typeof fetch) {
   const payload = calculatorLeadPayload(input);
   await sendCalculatorWebhook(payload, fetcher);
   return payload;
 }
 
-export async function sendCalculatorWebhook(payload: { id: string; [key: string]: unknown }, fetcher: typeof fetch = fetch) {
+export async function sendCalculatorWebhook(payload: { id: string; [key: string]: unknown }, fetcher?: typeof fetch) {
+  fetcher ??= await crmFetch();
   const url = process.env.CRM_WEBHOOK_URL;
   const secret = process.env.CRM_WEBHOOK_SECRET;
   if (!url || !secret) throw new Error("Delivery is not configured");
@@ -102,7 +104,7 @@ export async function sendCalculatorWebhook(payload: { id: string; [key: string]
     },
     body,
     signal: AbortSignal.timeout(10000),
-    redirect: "error",
+    redirect: "manual", // Workers rejects "error"; a 3xx is not ok, so it still fails below.
   });
   if (!response.ok) throw new Error("CRM rejected request");
   return payload;

@@ -123,7 +123,7 @@ export function CalculatorPage({ service }: { service: CalculatorService }) {
             <h2>Your project.<br />Clearly laid out.</h2>
             <p>A free PDF you can save, compare and discuss at home.</p>
             <ol><li><span>01</span><strong>Tell us about your home</strong><small>A few quick selections - no measurements needed.</small></li><li><span>02</span><strong>Receive the PDF by email</strong><small>See the range and the assumptions in writing.</small></li><li><span>03</span><strong>Confirm on site</strong><small>Get a free inspection and written final estimate.</small></li></ol>
-            <p className="calc-aside-note">No obligation. No SMS enrollment. Questions? <a href="tel:+12407959365">(240) 795-9365</a></p>
+            <p className="calc-aside-note">No obligation. No SMS enrollment. Questions? <a href="tel:+12406675275">(240) 667-5275</a></p>
           </div>
         </aside>
       </section>

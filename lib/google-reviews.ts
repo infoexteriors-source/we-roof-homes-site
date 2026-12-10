@@ -42,6 +42,9 @@ function httpsUrl(value: unknown, allowedHosts?: string[]): string | undefined {
 
 const mapsHosts = ["google.com"];
 const avatarHosts = ["googleusercontent.com", "ggpht.com", "gstatic.com"];
+/** Reviews from people on the build team aren't shown as customer proof (Andrew, 2026-10-28).
+ *  The star average and count stay Google's own figures. */
+const HIDDEN_AUTHORS = new Set(["andrew delgado"]);
 
 /** Keeps unverified or malformed API content out of the public review feed. */
 export function parseGooglePlace(value: unknown): GoogleReviewsResult | null {
@@ -60,6 +63,7 @@ export function parseGooglePlace(value: unknown): GoogleReviewsResult | null {
     const authorName = string(author.displayName);
     const stars = review.rating;
     if (!text || !url || !authorName || typeof stars !== "number" || stars < 1 || stars > 5) return [];
+    if (HIDDEN_AUTHORS.has(authorName.trim().toLowerCase())) return [];
     return [{
       id: string(review.name) || url,
       rating: stars,

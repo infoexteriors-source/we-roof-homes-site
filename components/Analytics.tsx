@@ -53,7 +53,12 @@ export function Analytics() {
   useEffect(() => {
     const click = (e: MouseEvent) => {
       const a = (e.target as HTMLElement).closest("a");
-      if (a?.href.startsWith("tel:")) track("click_to_call");
+      if (a?.href.startsWith("tel:")) {
+        track("click_to_call");
+        // Console "tapped to call" count (worker/console/calls.ts). Sends only the page, nothing
+        // about the visitor, so it runs without the analytics opt-in.
+        try { navigator.sendBeacon("/api/track/call", JSON.stringify({ page: location.pathname })); } catch {}
+      }
       if (a?.pathname === "/financing") track("financing_cta");
     };
     document.addEventListener("click", click);

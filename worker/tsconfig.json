@@ -1,0 +1,16 @@
+{
+  // Tegora: the Worker wrapper + client console run on Cloudflare Workers, not in
+  // Next.js, so they typecheck against Workers types (same setup as JB Athletics).
+  // The root tsconfig excludes this folder. Run: npx tsc -p worker
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ES2022",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022"],
+    "types": ["@cloudflare/workers-types"],
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true
+  },
+  "include": ["**/*.ts"]
+}

@@ -1,0 +1,53 @@
+{
+  "name": "We Roof Homes",
+  "logo": "/assets/weroof-logo.png",
+  "public_dir": "public/os",
+  "shape_version": 8,
+  "service": "roofing",
+  "lead": {
+    "tile": "Inspection requests",
+    "one": "inspection request",
+    "many": "inspection requests",
+    "verb": "requested a free inspection",
+    "verb_inf": "request a free inspection",
+    "form": "inspection form",
+    "source": "your website"
+  },
+  "note_html": "Visits are counted on your own website, without cookies or third-party tracking. It&rsquo;s a simple counter, so treat it as the direction of travel rather than an exact figure. Inspection requests are exact: each one is saved the moment it&rsquo;s sent, and also goes into JobNimbus.",
+  "colors": {
+    "ink": "#191515",
+    "text": "#242120",
+    "dim": "#5B5756",
+    "faint": "#7A7574",
+    "surface": "#F6F3F3",
+    "accent": "#D01C29",
+    "accent_deep": "#AC1922",
+    "accent_wash": "#FEEDEC",
+    "accent_light": "#E8605B",
+    "hero_top": "#191515",
+    "s1": "#D01C29",
+    "s2": "#0E9384",
+    "s3": "#1C56E0"
+  },
+  "fingerprint": [
+    "roofing",
+    "roof inspection",
+    "JobNimbus"
+  ],
+  "questions": true,
+  "rankings": true,
+  "gbp_url": "https://www.google.com/maps?cid=15457695933644111948",
+  "uploads": true,
+  "goals": true,
+  "calls": false,
+  "lead_disqualify": true,
+  "lead_dq_reasons": [
+    "Outside our service area",
+    "Not the homeowner",
+    "Wrong or fake contact details",
+    "Duplicate lead",
+    "Not ready / just comparing prices",
+    "Insurance claim denied",
+    "Service we don't offer"
+  ]
+}

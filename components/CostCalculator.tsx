@@ -189,6 +189,7 @@ export function CostCalculator({ service }: { service: CalculatorService }) {
     const mount = () => {
       if (!stopped && widget.current && window.turnstile && !widgetId.current) widgetId.current = window.turnstile.render(widget.current, {
         sitekey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY!,
+        appearance: "interaction-only",
         callback: (value: string) => setToken(value),
         "expired-callback": () => setToken(""),
         "error-callback": () => setToken(""),
@@ -259,7 +260,7 @@ export function CostCalculator({ service }: { service: CalculatorService }) {
       <p className="calc-count" aria-live="polite">{sent ? "Report requested" : `Step ${stepNumber} of ${totalSteps} · ${index === firstIndex ? "Your property" : index < 0 ? "Your project" : done ? "Review & send" : "Roof details"}`}</p>
       {draftNotice && <p className="calc-fine" role="status">{draftNotice}</p>}
       {saveDraft && <button type="button" className="calc-back" onClick={restart}>Clear saved details & start over</button>}
-      <noscript><p>JavaScript is needed for this calculator. Call <a href="tel:+12407959365">(240) 795-9365</a> for a free estimate.</p></noscript>
+      <noscript><p>JavaScript is needed for this calculator. Call <a href="tel:+12406675275">(240) 667-5275</a> for a free estimate.</p></noscript>
       {index === firstIndex ? (
         <div className="calc-capture">
           <h2>Where’s your home?</h2>
@@ -301,7 +302,7 @@ export function CostCalculator({ service }: { service: CalculatorService }) {
             <div className="calc-field-row">
               {([['need', 'What do you need?'], ['timeline', 'When are you hoping to start?'], ['role', 'Your connection to the property'], ['age', 'About how old is the roof?']] as const).map(([key, label]) => <label key={key}>{label}<select value={project[key]} onChange={(e) => setProject({ ...project, [key]: e.target.value })}>{projectChoices[key].map((value) => <option key={value}>{value}</option>)}</select></label>)}
             </div>
-            {(project.need === "Repair or active leak" || project.need === "Storm damage") && <p className="calc-notice">This tool estimates full replacement, not repair costs. For a leak or urgent damage, <a href="tel:+12407959365">call (240) 795-9365</a>. Do not climb onto your roof.</p>}
+            {(project.need === "Repair or active leak" || project.need === "Storm damage") && <p className="calc-notice">This tool estimates full replacement, not repair costs. For a leak or urgent damage, <a href="tel:+12406675275">call (240) 667-5275</a>. Do not climb onto your roof.</p>}
             <fieldset className="calc-check-group"><legend>Any additional roof areas to discuss? (optional)</legend>{["Attached garage", "Detached garage", "Porch / addition"].map((value) => <label className="calc-check" key={value}><input type="checkbox" checked={project.structures.includes(value as CalculatorProject['structures'][number])} onChange={(e) => setProject({ ...project, structures: e.target.checked ? [...project.structures, value as CalculatorProject['structures'][number]] : project.structures.filter((v) => v !== value) })} />{value}</label>)}</fieldset>
             <p className="calc-fine">Additional structures are recorded for inspection, not included in the main-home planning range.</p>
             <div className="calc-nav"><button type="button" className="calc-back" onClick={() => setIndex(-2)}>Back</button><button className="button" type="submit">Continue to roof details ↗</button></div>

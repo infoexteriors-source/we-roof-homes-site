@@ -5,6 +5,7 @@ import {
   randomUUID,
 } from "node:crypto";
 import { z } from "zod";
+import { crmFetch, workerEnv } from "./platform";
 export const leadSchema = z.object({
   firstName: z.string().trim().min(1).max(80),
   lastName: z.string().trim().max(80).optional().default(""),
@@ -78,6 +79,8 @@ export function normalizeLead(input: Lead) {
 const memory = new Map<string, { count: number; until: number }>();
 export async function rateLimit(ip: string): Promise<boolean> {
   const key = `weroof:rate:${createHash("sha256").update(ip).digest("hex").slice(0, 24)}`;
+  const limiter = (await workerEnv()).FORM_RATE_LIMIT;
+  if (limiter) return (await limiter.limit({ key })).success;
   const url = process.env.UPSTASH_REDIS_REST_URL,
     token = process.env.UPSTASH_REDIS_REST_TOKEN;
   if (url && token) {
@@ -108,7 +111,8 @@ export async function rateLimit(ip: string): Promise<boolean> {
   memory.set(key, state);
   return state.count <= 10;
 }
-export async function deliverLead(input: Lead, fetcher: typeof fetch = fetch) {
+export async function deliverLead(input: Lead, fetcher?: typeof fetch) {
+  fetcher ??= await crmFetch();
   const url = process.env.CRM_WEBHOOK_URL,
     secret = process.env.CRM_WEBHOOK_SECRET;
   if (!url || !secret) throw new Error("Delivery is not configured");
@@ -134,7 +138,7 @@ export async function deliverLead(input: Lead, fetcher: typeof fetch = fetch) {
     },
     body,
     signal: AbortSignal.timeout(10000),
-    redirect: "error",
+    redirect: "manual", // Workers rejects "error"; a 3xx is not ok, so it still fails below.
   });
   if (!result.ok) throw new Error("CRM rejected request");
   return lead.id;

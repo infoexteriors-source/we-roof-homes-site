@@ -800,8 +800,8 @@ export default async function Page({
       {key === "financing" && (
         <section className="wrap section">
           <h2>Your financing questions, answered.</h2>
-          <FAQs items={c.faqs.filter((x) => /\$/.test(x.question))} />
-          <JsonLd data={faqSchema(c.faqs.filter((x) => /\$/.test(x.question)))} />
+          <FAQs items={c.faqs.filter((x) => /\$|grant/i.test(x.question))} />
+          <JsonLd data={faqSchema(c.faqs.filter((x) => /\$|grant/i.test(x.question)))} />
         </section>
       )}
       {coreSchema}

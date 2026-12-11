@@ -1,6 +1,7 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { z } from "zod";
-import { crmFetch } from "./platform";
+import { crmFetch, workerEnv } from "./platform";
+import { announceLead, intakeLeadId, type LeadEventEnv } from "./lead-event";
 import { projectSchema } from "./calculator-project";
 import {
   estimateGutters, estimateRoof, estimateSiding, formatUsd, ratesAreDraft,
@@ -107,5 +108,11 @@ export async function sendCalculatorWebhook(payload: { id: string; [key: string]
     redirect: "manual", // Workers rejects "error"; a 3xx is not ok, so it still fails below.
   });
   if (!response.ok) throw new Error("CRM rejected request");
+  const c = (payload as { contact?: { firstName?: string; phone?: string; zip?: string; email?: string } }).contact;
+  const service = (payload as { calculation?: { service?: string } }).calculation?.service;
+  const leadId = c ? await intakeLeadId(response) : "";
+  if (c && leadId) await announceLead((await workerEnv()) as LeadEventEnv, leadId, "Cost calculator", {
+    name: c.firstName || "", phone: c.phone || "", what: service ? `${service} cost estimate` : "Cost estimate", zip: c.zip, email: c.email,
+  });
   return payload;
 }

@@ -6,6 +6,7 @@ import {
 } from "node:crypto";
 import { z } from "zod";
 import { crmFetch, workerEnv } from "./platform";
+import { announceLead, intakeLeadId, type LeadEventEnv } from "./lead-event";
 export const leadSchema = z.object({
   firstName: z.string().trim().min(1).max(80),
   lastName: z.string().trim().max(80).optional().default(""),
@@ -141,5 +142,9 @@ export async function deliverLead(input: Lead, fetcher?: typeof fetch) {
     redirect: "manual", // Workers rejects "error"; a 3xx is not ok, so it still fails below.
   });
   if (!result.ok) throw new Error("CRM rejected request");
+  const leadId = await intakeLeadId(result);
+  if (leadId) await announceLead((await workerEnv()) as LeadEventEnv, leadId, "Website form", {
+    name: [lead.firstName, lead.lastName].filter(Boolean).join(" "), phone: lead.phone, what: lead.service, zip: lead.zip, email: lead.email,
+  });
   return lead.id;
 }

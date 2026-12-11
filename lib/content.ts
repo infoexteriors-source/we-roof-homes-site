@@ -630,6 +630,11 @@ export const faqs = [
       "No. $0 down refers to the down payment, not the interest rate. Financing is subject to credit approval and lender terms. Review the APR, fees, repayment schedule and total cost before choosing.",
   },
   {
+    question: "Do you offer government grants or free roof programs?",
+    answer:
+      "No. WeRoof is a private roofing contractor, not a government or grant program, and we don't offer free roofs. What we do offer: a free inspection, $0 down financing for qualified homeowners (subject to credit approval) and help documenting storm damage for your insurance claim. For state help with home repairs, see the Maryland Department of Housing and Community Development's homeowner repair loans and grants, including the Maryland Housing Rehabilitation Program.",
+  },
+  {
     question: "Do you repair roofs as well as replace them?",
     answer:
       "Yes. We inspect the issue and explain whether a targeted repair or a full replacement is appropriate for your roof’s condition.",

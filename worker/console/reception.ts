@@ -1,4 +1,5 @@
 import type { Env } from "./env";
+import { announceLead, intakeLeadId } from "../../lib/lead-event";
 
 /**
  * Eric's AI receptionist (2026-12-06). Calls he misses on (240) 667-5275 forward from
@@ -92,6 +93,11 @@ export async function handleReception(env: Env, request: Request): Promise<Respo
       body: payload,
     });
     if (!r.ok) { console.error("reception intake rejected", r.status); return say(false); }
+    const leadId = await intakeLeadId(r);
+    const urgent = b.urgent === true || b.urgent === "true";
+    if (leadId) await announceLead(env, leadId, "AI receptionist call", {
+      name, phone, email, zip: s(b.zip, 10), what: `${urgent ? "URGENT: " : ""}${s(b.reason, 70)}`,
+    });
   } catch (err) {
     console.error("reception intake failed", (err as Error).message);
     return say(false);

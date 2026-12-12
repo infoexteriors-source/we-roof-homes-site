@@ -14,6 +14,7 @@ import { recordView } from "./console/analytics";
 import { recordCall } from "./console/calls";
 import { handleReception, handleVoice } from "./console/reception";
 import { handleQuestions } from "./console/questions";
+import { handleReviews } from "./console/reviews";
 import { handleUploads } from "./console/uploads";
 import { handleRankings } from "./console/rankings";
 import { handleGoals } from "./console/goals";
@@ -55,6 +56,7 @@ export async function handleConsole(request: Request, env: Env, ctx: ExecutionCo
   if (p === "/api/reception") return handleReception(env, request);
   if (p === "/twilio/voice") return handleVoice(env, request);
   if (p === "/api/questions") return handleQuestions(env, request);
+  if (p === "/api/reviews") return handleReviews(env, request);
   if (p === "/api/uploads" || p === "/api/uploads/file") return handleUploads(env, request, url);
   if (p === "/api/seen" || p.startsWith("/api/seen/")) return handleSeen(env, request);
   if (p === "/api/rankings" && m === "GET") return handleRankings(env, request);

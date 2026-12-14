@@ -15,6 +15,7 @@ import "./header.css";
 import "./reviews.css";
 import "./brand-kit.css";
 export const metadata: Metadata = {
+  other: { "business-profile-verification": "eiSEUG5x33gDCr-ScOtyPhv86D-EVlJzSHQjXf9fkWI" },
   metadataBase: new URL(siteUrl),
   title: {
     default: "Silver Spring Roofing Contractor | We Roof Homes",

@@ -223,10 +223,10 @@
 }
 
 /* 58+ years badge + rotating Google reviews under the hero (2026-10-28): trust, seen first. */
-.landing-experience { display: flex; align-items: center; gap: clamp(10px, 2vw, 16px); margin: 0 0 20px; color: white; }
-.landing-experience strong { font-size: clamp(34px, 5vw, 52px); font-weight: 650; letter-spacing: -.055em; line-height: 1; }
-.landing-experience span { display: grid; gap: 4px; padding-left: clamp(10px, 2vw, 16px); border-left: 2px solid #ff4855; font-size: clamp(12px, 1.4vw, 14px); line-height: 1.3; color: #eee; }
-.landing-experience b { font-size: clamp(15px, 1.6vw, 19px); font-weight: 600; line-height: 1.2; color: white; letter-spacing: -.015em; }
+.landing-experience { display: flex; align-items: center; gap: 18px; width: fit-content; max-width: 100%; margin: 0 0 22px; padding: 14px 22px 14px 16px; background: var(--paper); color: var(--ink); border-left: 6px solid var(--red); border-radius: 3px; box-shadow: 0 12px 30px oklch(.1 .006 25 / .3); }
+.landing-experience strong { font-size: clamp(54px,5.4vw,76px); line-height: .9; font-weight: 750; letter-spacing: -.05em; color: var(--red-text); }
+.landing-experience span { display: grid; gap: 4px; font-size: 14px; color: var(--muted); font-weight: 550; }
+.landing-experience b { font-size: clamp(19px,1.7vw,24px); line-height: 1.15; font-weight: 750; color: var(--ink); letter-spacing: -.02em; max-width: 15ch; }
 .review-strip { background: var(--paper); border-bottom: 1px solid var(--line); padding-block: clamp(36px,4.5vw,60px); }
 .review-strip-empty { min-height: 340px; }
 .review-strip-inner { display: grid; grid-template-columns: minmax(220px,.75fr) minmax(0,2fr); grid-template-rows: auto auto; gap: 18px clamp(32px,5vw,80px); align-items: start; }
@@ -261,6 +261,10 @@
 @keyframes review-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .review-strip-card, .review-strip-card.is-active { transition: none; } }
 @media (max-width: 760px) {
+  .landing-experience { gap: 14px; padding: 12px 16px 12px 12px; margin-bottom: 20px; }
+  .landing-experience strong { font-size: 52px; }
+  .landing-experience b { font-size: 18px; }
+  .landing-experience span { font-size: 13px; }
   .review-strip { padding: 36px 0 40px; }
   .review-strip-empty { min-height: 460px; }
   .review-strip-inner { grid-template-columns: 1fr; }
@@ -284,6 +288,9 @@
   .hero-rating b { font-size: 18px; }
   .landing-intro h1 .landing-kicker { margin-bottom: 16px; }
   .landing-intro h1 { font-size: clamp(40px,3.7vw,60px); margin-bottom: 20px; }
+  .landing-experience { margin-bottom: 16px; padding: 10px 20px 10px 14px; }
+  .landing-experience strong { font-size: clamp(48px,4vw,62px); }
+  .landing-experience b { font-size: clamp(18px,1.4vw,21px); }
   .landing-description { margin-bottom: 20px; font-size: 16px; }
   .landing-actions .button { min-height: 52px; }
   .landing-offer { margin-top: 22px; padding: 14px 18px 12px; }
@@ -293,75 +300,3 @@
 }
 .review-strip-card { display: flex; flex-direction: column; }
 .review-strip-card figcaption { margin-top: auto; }
-
-/* We Roof homepage: keep the right side of the house visible behind the introduction. */
-.wr-hero { position: relative; isolation: isolate; background: #121a23; color: white; }
-.wr-hero > img { object-fit: cover; object-position: 54% 53%; z-index: -2; }
-.wr-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,rgba(9,18,28,.94),rgba(9,18,28,.78) 36%,rgba(9,18,28,.12) 78%); }
-.wr-hero-inner { padding-block: clamp(56px,6vw,100px); }
-.wr-location { display:flex; align-items:center; gap:12px; margin:0 0 20px; color:white; font-size:12px; letter-spacing:.15em; font-weight:700; text-transform:uppercase; }
-.wr-location::before { content:""; width:38px; height:3px; background:#ff4149; }
-.wr-hero h1 { margin:0; color:white; max-width:min(16ch,56%); font-size:clamp(46px,5vw,76px); line-height:1.04; font-weight:650; letter-spacing:-.05em; text-wrap:balance; }
-.wr-intro { font-size:clamp(17px,1.32vw,21px); line-height:1.55; max-width:min(44ch,53%); margin:22px 0 28px; color:#f7f8fa; }
-.wr-actions, .wr-rating { display:flex; align-items:center; flex-wrap:wrap; gap:16px 26px; }
-.wr-actions a:last-child, .wr-rating > a:last-child { color:white; text-decoration:underline; text-underline-offset:5px; font-weight:600; }
-.wr-actions .button { min-height:56px; border-radius:6px; }
-.wr-rating { margin-top:24px; min-height:32px; font-size:14px; }
-.wr-rating .hero-rating { margin:0; padding:0; min-height:32px; border:none; background:none; font-size:14px; }
-.wr-rating .hero-rating-empty, .wr-rating a.hero-rating + a, .brand-home .review-strip-empty { display:none; }
-.wr-proof { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding-block:32px; }
-.wr-proof a { display:flex; gap:15px; align-items:center; padding-inline:clamp(12px,2vw,36px); border-left:1px solid #dce1e6; }
-.wr-proof a:first-child { border:0; padding-left:0; }
-.wr-proof a:last-child { padding-right:0; }
-.wr-proof svg { width:34px; flex:none; color:var(--red); }
-.wr-proof span { font-size:14px; color:#495562; line-height:1.45; }
-.wr-proof strong { display:block; font-size:clamp(17px,1.38vw,21px); font-weight:650; color:#152130; letter-spacing:-.025em; }
-.wr-proof a:hover strong, .wr-more a:hover { text-decoration:underline; text-underline-offset:4px; }
-.wr-visit { background:#f1f4f7; color:#152130; }
-.wr-visit-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(350px,.88fr); gap:clamp(32px,7vw,100px); align-items:center; padding-block:clamp(56px,6vw,96px); }
-.wr-visit h2, .brand-home .landing-services h2 { font-weight:600; letter-spacing:-.045em; max-width:22ch; margin:0; }
-.wr-visit ol { list-style:none; padding:0; margin:32px 0 0; counter-reset:visit; }
-.wr-visit li { counter-increment:visit; position:relative; padding:0 0 24px 54px; }
-.wr-visit li:last-child { padding-bottom:0; }
-.wr-visit li::before { content:counter(visit,decimal-leading-zero); position:absolute; left:0; top:0; color:var(--red-text); font-size:18px; font-weight:700; border-top:2px solid var(--red); width:34px; padding-top:4px; }
-.wr-visit li h3 { font-weight:650; font-size:21px; margin:0 0 6px; }
-.wr-visit li p { font-size:16px; line-height:1.55; color:#445262; margin:0; max-width:50ch; }
-.wr-visit #inspection { scroll-margin-top:124px; min-width:0; }
-.wr-visit .lead-card { background:white; border-radius:12px; box-shadow:0 14px 42px #17293a12; }
-.brand-home .landing-service img { border-radius:10px; }
-.wr-more { margin-top:26px; }
-.wr-more summary { cursor:pointer; font-weight:600; padding-block:12px; }
-.wr-more > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:16px; padding:16px 0; }
-@media(max-width:1020px){
-  .wr-proof { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 12px; }
-  .wr-proof a:nth-child(odd) { padding-left:0; border:0; }
-  .wr-hero::after { background:linear-gradient(90deg,#09121cef,#09121c99 55%,#09121c33); }
-}
-@media(max-width:760px){
-  .wr-hero > img { object-position:65% 50%; }
-  .wr-hero::after { background:linear-gradient(0deg,#09121cfa 0%,#09121cce 52%,#09121c00 100%); }
-  .wr-hero-inner { padding-block:clamp(135px,36vw,220px) 32px; }
-  .wr-location { font-size:11px; margin-bottom:14px; text-shadow:0 1px 4px #101820; }
-  .wr-hero h1 { font-size:clamp(35px,8.8vw,52px); max-width:18ch; }
-  .wr-intro { max-width:45ch; margin:16px 0 22px; font-size:16px; }
-  .wr-actions .button { width:100%; padding-inline:17px; gap:8px; }
-  .wr-actions a:last-child { display:none; }
-  .wr-rating { margin-top:16px; }
-  .wr-rating .hero-rating { gap:6px; font-size:12px; }
-  .wr-proof { padding-block:24px; gap:20px 14px; }
-  .wr-proof a { flex-direction:column; align-items:start; gap:6px; padding:0; border:0; }
-  .wr-proof svg { width:26px; }
-  .wr-proof span { font-size:12px; }
-  .wr-proof strong { font-size:16px; }
-  .wr-visit-grid { grid-template-columns:minmax(0,1fr); padding-block:44px; }
-  .wr-visit li { padding-left:44px; }
-  .wr-visit li h3 { font-size:19px; }
-  .wr-visit li p { font-size:15px; }
-  .wr-visit #inspection { scroll-margin-top:86px; }
-  .wr-visit .lead-card { padding:24px 16px; }
-  .brand-home .landing-service { display:block; position:relative; border:0; padding:0 0 20px; }
-  .brand-home .landing-service img { height:auto; aspect-ratio:2; margin-bottom:14px; }
-  .brand-home .landing-service div { padding-right:30px; }
-  .brand-home .landing-service > span { position:absolute; right:4px; bottom:26px; }
-  .brand-home .landing-service p { font-size:14px; }
-}

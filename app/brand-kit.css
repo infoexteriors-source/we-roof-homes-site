@@ -223,10 +223,10 @@
 }
 
 /* 58+ years badge + rotating Google reviews under the hero (2026-10-28): trust, seen first. */
-.landing-experience { display: flex; align-items: center; gap: 18px; width: fit-content; max-width: 100%; margin: 0 0 22px; padding: 14px 22px 14px 16px; background: var(--paper); color: var(--ink); border-left: 6px solid var(--red); border-radius: 3px; box-shadow: 0 12px 30px oklch(.1 .006 25 / .3); }
-.landing-experience strong { font-size: clamp(54px,5.4vw,76px); line-height: .9; font-weight: 750; letter-spacing: -.05em; color: var(--red-text); }
-.landing-experience span { display: grid; gap: 4px; font-size: 14px; color: var(--muted); font-weight: 550; }
-.landing-experience b { font-size: clamp(19px,1.7vw,24px); line-height: 1.15; font-weight: 750; color: var(--ink); letter-spacing: -.02em; max-width: 15ch; }
+.landing-experience { display: flex; align-items: center; gap: clamp(10px, 2vw, 16px); margin: 0 0 20px; color: white; }
+.landing-experience strong { font-size: clamp(34px, 5vw, 52px); font-weight: 650; letter-spacing: -.055em; line-height: 1; }
+.landing-experience span { display: grid; gap: 4px; padding-left: clamp(10px, 2vw, 16px); border-left: 2px solid #ff4855; font-size: clamp(12px, 1.4vw, 14px); line-height: 1.3; color: #eee; }
+.landing-experience b { font-size: clamp(15px, 1.6vw, 19px); font-weight: 600; line-height: 1.2; color: white; letter-spacing: -.015em; }
 .review-strip { background: var(--paper); border-bottom: 1px solid var(--line); padding-block: clamp(36px,4.5vw,60px); }
 .review-strip-empty { min-height: 340px; }
 .review-strip-inner { display: grid; grid-template-columns: minmax(220px,.75fr) minmax(0,2fr); grid-template-rows: auto auto; gap: 18px clamp(32px,5vw,80px); align-items: start; }
@@ -261,10 +261,6 @@
 @keyframes review-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .review-strip-card, .review-strip-card.is-active { transition: none; } }
 @media (max-width: 760px) {
-  .landing-experience { gap: 14px; padding: 12px 16px 12px 12px; margin-bottom: 20px; }
-  .landing-experience strong { font-size: 52px; }
-  .landing-experience b { font-size: 18px; }
-  .landing-experience span { font-size: 13px; }
   .review-strip { padding: 36px 0 40px; }
   .review-strip-empty { min-height: 460px; }
   .review-strip-inner { grid-template-columns: 1fr; }
@@ -288,9 +284,6 @@
   .hero-rating b { font-size: 18px; }
   .landing-intro h1 .landing-kicker { margin-bottom: 16px; }
   .landing-intro h1 { font-size: clamp(40px,3.7vw,60px); margin-bottom: 20px; }
-  .landing-experience { margin-bottom: 16px; padding: 10px 20px 10px 14px; }
-  .landing-experience strong { font-size: clamp(48px,4vw,62px); }
-  .landing-experience b { font-size: clamp(18px,1.4vw,21px); }
   .landing-description { margin-bottom: 20px; font-size: 16px; }
   .landing-actions .button { min-height: 52px; }
   .landing-offer { margin-top: 22px; padding: 14px 18px 12px; }

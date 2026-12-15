@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseGooglePlace } from "../lib/google-reviews";
+import { getGoogleReviews, getLiveSiteReviews, parseGooglePlace } from "../lib/google-reviews";
 
 const valid = {
   displayName: { text: "WeRoof LLC" },
@@ -43,4 +43,30 @@ test("hides reviews written by the build team but keeps Google's totals", () => 
   const result = parseGooglePlace({ ...valid, reviews: [valid.reviews[0], own] });
   assert.deepEqual(result?.reviews.map((r) => r.author), ["A homeowner"]);
   assert.equal(result?.count, 37);
+});
+
+test("design preview reads the live site's public reviews, and gives up quietly when it can't", async () => {
+  const feed = { available: true, ...parseGooglePlace(valid)! };
+  const ok = await getLiveSiteReviews(async () => Response.json(feed));
+  assert.equal(ok?.reviews[0].author, "A homeowner");
+  assert.equal("available" in (ok ?? {}), false);
+  assert.equal(await getLiveSiteReviews(async () => Response.json({ available: false }, { status: 503 })), null);
+  assert.equal(await getLiveSiteReviews(async () => { throw new Error("offline"); }), null);
+});
+
+test("a missing key outside design preview never borrows the live feed", async () => {
+  const env = process.env as Record<string, string | undefined>;
+  const saved = { key: env.GOOGLE_PLACES_API_KEY, mode: env.NODE_ENV, fetch: globalThis.fetch };
+  let called = false;
+  delete env.GOOGLE_PLACES_API_KEY;
+  env.NODE_ENV = "production";
+  globalThis.fetch = async () => { called = true; return new Response(); };
+  try {
+    assert.equal(await getGoogleReviews(), null);
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = saved.fetch;
+    if (saved.key === undefined) delete env.GOOGLE_PLACES_API_KEY; else env.GOOGLE_PLACES_API_KEY = saved.key;
+    if (saved.mode === undefined) delete env.NODE_ENV; else env.NODE_ENV = saved.mode;
+  }
 });

@@ -88,6 +88,7 @@ export function parseGooglePlace(value: unknown): GoogleReviewsResult | null {
 export async function getGoogleReviews(): Promise<GoogleReviewsResult | null> {
   const apiKey = process.env.GOOGLE_PLACES_API_KEY;
   const placeId = process.env.GOOGLE_PLACE_ID;
+  if (!apiKey && process.env.NODE_ENV === "development") return getLiveSiteReviews();
   if (!apiKey || !placeId || !/^[A-Za-z0-9_-]{5,128}$/.test(placeId)) return null;
 
   try {
@@ -101,6 +102,26 @@ export async function getGoogleReviews(): Promise<GoogleReviewsResult | null> {
     });
     if (!response.ok) return null;
     return parseGooglePlace(await response.json());
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Design preview (`npm run dev`) without a Google key: show the same reviews the live
+ * site already serves publicly, so nobody needs the key on their computer. Cached for an
+ * hour, because each live request counts toward the Google daily cap the real site uses.
+ * Never runs in production: there a missing key still means "unavailable".
+ */
+export async function getLiveSiteReviews(fetcher: typeof fetch = fetch): Promise<GoogleReviewsResult | null> {
+  try {
+    const response = await fetcher("https://weroofhomes.com/api/google-reviews", {
+      next: { revalidate: 3600 },
+      signal: AbortSignal.timeout(7000),
+    } as RequestInit);
+    if (!response.ok) return null;
+    const { available, ...data } = (await response.json()) as GoogleReviewsResult & { available?: boolean };
+    return available && Array.isArray(data.reviews) ? data : null;
   } catch {
     return null;
   }

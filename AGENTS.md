@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# Who changes what
+
+Read `EDITING.md` before changing anything. In short: design work (layout, images, fonts, copy, animation) happens on a `design/...` branch and reaches `main` through a pull request. Do not change the technical files listed there as part of a design change, never commit keys or `.env` files, and never deploy from a design branch. Merging does not publish the site; Tegora deploys after review.

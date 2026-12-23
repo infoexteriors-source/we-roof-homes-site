@@ -1,7 +1,7 @@
 import { createHash, createHmac, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { crmFetch, workerEnv } from "./platform";
-import { announceLead, intakeLeadId, type LeadEventEnv } from "./lead-event";
+import { announceLead, intakeLeadId, payloadLead, type LeadEventEnv } from "./lead-event";
 import { projectSchema } from "./calculator-project";
 import {
   estimateGutters, estimateRoof, estimateSiding, formatUsd, ratesAreDraft,
@@ -108,11 +108,10 @@ export async function sendCalculatorWebhook(payload: { id: string; [key: string]
     redirect: "manual", // Workers rejects "error"; a 3xx is not ok, so it still fails below.
   });
   if (!response.ok) throw new Error("CRM rejected request");
-  const c = (payload as { contact?: { firstName?: string; phone?: string; zip?: string; email?: string } }).contact;
-  const service = (payload as { calculation?: { service?: string } }).calculation?.service;
-  const leadId = c ? await intakeLeadId(response) : "";
-  if (c && leadId) await announceLead((await workerEnv()) as LeadEventEnv, leadId, "Cost calculator", {
-    name: c.firstName || "", phone: c.phone || "", what: service ? `${service} cost estimate` : "Cost estimate", zip: c.zip, email: c.email,
-  });
+  // Calculator estimate, unfinished calculator, or storm-damage form: the owner's text carries
+  // who, their number and what they asked for (lead-event.ts payloadLead).
+  const lead = payloadLead(payload);
+  const leadId = lead ? await intakeLeadId(response) : "";
+  if (lead && leadId) await announceLead((await workerEnv()) as LeadEventEnv, leadId, lead.source, lead.contact);
   return payload;
 }

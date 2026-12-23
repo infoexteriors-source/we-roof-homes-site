@@ -6,7 +6,7 @@ import {
 } from "node:crypto";
 import { z } from "zod";
 import { crmFetch, workerEnv } from "./platform";
-import { announceLead, intakeLeadId, type LeadEventEnv } from "./lead-event";
+import { announceLead, intakeLeadId, whatOf, type LeadEventEnv } from "./lead-event";
 export const leadSchema = z.object({
   firstName: z.string().trim().min(1).max(80),
   lastName: z.string().trim().max(80).optional().default(""),
@@ -112,6 +112,15 @@ export async function rateLimit(ip: string): Promise<boolean> {
   memory.set(key, state);
   return state.count <= 10;
 }
+/** The free-inspection form's answers, as the owner's text shows them. */
+export function formWhat(lead: { service: string; address?: string; smsConsent?: boolean }): string {
+  return whatOf([
+    lead.service === "Roof inspection" ? "Free roof inspection request" : `${lead.service}, wants a free inspection`,
+    lead.service === "Storm damage" && "possible insurance claim",
+    lead.address && `at ${lead.address}`,
+    lead.smsConsent && "OK to text",
+  ]);
+}
 export async function deliverLead(input: Lead, fetcher?: typeof fetch) {
   fetcher ??= await crmFetch();
   const url = process.env.CRM_WEBHOOK_URL,
@@ -144,7 +153,8 @@ export async function deliverLead(input: Lead, fetcher?: typeof fetch) {
   if (!result.ok) throw new Error("CRM rejected request");
   const leadId = await intakeLeadId(result);
   if (leadId) await announceLead((await workerEnv()) as LeadEventEnv, leadId, "Website form", {
-    name: [lead.firstName, lead.lastName].filter(Boolean).join(" "), phone: lead.phone, what: lead.service, zip: lead.zip, email: lead.email,
+    name: [lead.firstName, lead.lastName].filter(Boolean).join(" "), phone: lead.phone, zip: lead.zip, email: lead.email,
+    what: formWhat(lead),
   });
   return lead.id;
 }

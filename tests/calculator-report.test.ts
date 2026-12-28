@@ -6,10 +6,12 @@ import { emailCalculatorReport } from "../lib/calculator-email";
 import { initialProject } from "../lib/calculator-project";
 import { PDFDocument } from "pdf-lib";
 
-test("inspection requests require phone, email-only reports do not", () => {
+test("every calculator request needs a callable phone number", () => {
   assert.ok(calculatorLeadSchema.safeParse({ ...input, project: initialProject }).success);
-  assert.equal(calculatorLeadSchema.safeParse({ ...input, project: { ...initialProject, inspectionRequested: true } }).success, false);
-  assert.ok(calculatorLeadSchema.safeParse({ ...input, phone: "2405550100", project: { ...initialProject, inspectionRequested: true } }).success);
+  const { phone: _omit, ...emailOnly } = input;
+  assert.equal(calculatorLeadSchema.safeParse({ ...emailOnly, project: initialProject }).success, false);
+  assert.equal(calculatorLeadSchema.safeParse({ ...input, phone: "", project: initialProject }).success, false);
+  assert.equal(calculatorLeadSchema.safeParse({ ...input, phone: "555-01", project: initialProject }).success, false);
 });
 
 test("qualified roof report includes comparison and project page", async () => {
@@ -18,7 +20,7 @@ test("qualified roof report includes comparison and project page", async () => {
 });
 
 const input = calculatorLeadSchema.parse({
-  firstName: "Alex", email: "alex@example.com", address: "123 Example Street, Bethesda", zip: "20814",
+  firstName: "Alex", email: "alex@example.com", phone: "(240) 555-0100", address: "123 Example Street, Bethesda", zip: "20814",
   calculation: { service: "roof", size: "1750-2500", stories: 2, shape: "gable", pitch: "moderate", material: "architectural" },
 });
 

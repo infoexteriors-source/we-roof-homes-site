@@ -21,7 +21,8 @@ export const calculatorAnswersSchema = z.discriminatedUnion("service", [
 export const calculatorLeadSchema = z.object({
   firstName: z.string().trim().min(1).max(80),
   email: z.email().max(254),
-  phone: z.string().trim().max(40).refine((value) => !value || /^\+?[\d\s().-]+$/.test(value) && value.replace(/\D/g, "").length >= 10 && value.replace(/\D/g, "").length <= 15, "Enter a valid phone number").optional().default(""),
+  // Required for every request (Eric, 2026-12-28): a lead with only an email can't be called back.
+  phone: z.string({ error: "Enter your phone number." }).trim().max(40).refine((value) => /^\+?[\d\s().-]+$/.test(value) && value.replace(/\D/g, "").length >= 10 && value.replace(/\D/g, "").length <= 15, "Enter a valid phone number"),
   address: z.string().trim().min(5, "Enter your street address and city").max(240),
   zip: z.string().regex(/^\d{5}$/, "Enter a five-digit ZIP code"),
   calculation: calculatorAnswersSchema,
@@ -35,8 +36,6 @@ export const calculatorLeadSchema = z.object({
   utm_campaign: z.string().max(300).optional(),
   gclid: z.string().max(300).optional(),
   msclkid: z.string().max(300).optional(),
-}).superRefine((input, ctx) => {
-  if ((input.project?.inspectionRequested || input.project?.contactMethod === "Phone call") && !input.phone) ctx.addIssue({ code: "custom", path: ["phone"], message: "Enter a phone number for your inspection request or phone follow-up." });
 });
 
 export type CalculatorLead = z.infer<typeof calculatorLeadSchema>;

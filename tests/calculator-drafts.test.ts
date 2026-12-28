@@ -24,11 +24,12 @@ test("early save needs consent, rejects spam and waits for CRM acceptance", asyn
     calls++;
     return new Response("{}", { status: accepted ? 202 : 503 });
   }) as typeof fetch;
-  const body = { firstName: "Alex", email: "alex@example.com", phone: "", address: "123 Example Street, Bethesda", zip: "20814", submissionId: "test-journey-123456789", consent: true, turnstileToken: "test" };
+  const body = { firstName: "Alex", email: "alex@example.com", phone: "(240) 555-0100", address: "123 Example Street, Bethesda", zip: "20814", submissionId: "test-journey-123456789", consent: true, turnstileToken: "test" };
   const req = (data: unknown) => new NextRequest("http://localhost:3000/api/calculator-drafts", { method: "POST", headers: { origin: "http://localhost:3000", "content-type": "application/json" }, body: JSON.stringify(data) });
   try {
     assert.equal((await POST(req({ ...body, consent: false }))).status, 400);
     assert.equal((await POST(req({ ...body, website: "bot" }))).status, 400);
+    assert.equal((await POST(req({ ...body, phone: "" }))).status, 400);
     assert.equal(calls, 0);
     assert.equal((await POST(req(body))).status, 200);
     accepted = false;

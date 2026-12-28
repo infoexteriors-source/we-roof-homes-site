@@ -286,7 +286,7 @@ export function CostCalculator({ service }: { service: CalculatorService }) {
           <form className="calc-contact-form" onSubmit={(event) => { event.preventDefault(); setError(""); advance(); }}>
             <div className="calc-field-row">
               <label>First name<input required autoComplete="given-name" maxLength={80} value={contact.firstName} onChange={(e) => setContact({ ...contact, firstName: e.target.value })} /></label>
-              <label>Phone (optional)<input type="tel" autoComplete="tel" maxLength={40} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} /></label>
+              <label>Phone<input required type="tel" autoComplete="tel" maxLength={40} value={contact.phone} onChange={(e) => setContact({ ...contact, phone: e.target.value })} /></label>
             </div>
             <label>Email for your PDF<input required type="email" autoComplete="email" maxLength={254} placeholder="you@example.com" value={contact.email} onChange={(e) => setContact({ ...contact, email: e.target.value })} /></label>
             <label className="calc-check"><input type="checkbox" checked={saveDraft} onChange={(e) => { setSaveDraft(e.target.checked); if (!e.target.checked) { try { sessionStorage.removeItem(draftKey); } catch {} } }} />Save my progress in this browser tab for up to 24 hours. Avoid this on shared devices.</label>
@@ -377,7 +377,7 @@ export function CostCalculator({ service }: { service: CalculatorService }) {
           <form onSubmit={submitReport} className="calc-contact-form">
             <div className="calc-field-row">
               <label>First name <input required autoComplete="given-name" maxLength={80} value={contact.firstName} onChange={(event) => setContact({ ...contact, firstName: event.target.value })} /></label>
-              <label>Phone <span>{project.inspectionRequested || project.contactMethod === "Phone call" ? "(required for your request)" : "(optional)"}</span><input required={project.inspectionRequested || project.contactMethod === "Phone call"} type="tel" autoComplete="tel" value={contact.phone} onChange={(event) => setContact({ ...contact, phone: event.target.value })} /></label>
+              <label>Phone <input required type="tel" maxLength={40} autoComplete="tel" value={contact.phone} onChange={(event) => setContact({ ...contact, phone: event.target.value })} /></label>
             </div>
             <label>Email for your PDF <input required type="email" autoComplete="email" placeholder="you@example.com" value={contact.email} onChange={(event) => setContact({ ...contact, email: event.target.value })} /></label>
             {service === "roof" && <>

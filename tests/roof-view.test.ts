@@ -25,7 +25,7 @@ test("maps remain on Google and satellite embeds require a configured key", () =
 });
 
 test("PDF includes a clickable online roof view with the correct property", async () => {
-  const lead = calculatorLeadSchema.parse({ ...property, firstName: "Alex", email: "alex@example.test", calculation: { service: "roof", size: "1750-2500", stories: 2, shape: "gable", pitch: "moderate", material: "architectural" } });
+  const lead = calculatorLeadSchema.parse({ ...property, firstName: "Alex", email: "alex@example.test", phone: "(240) 555-0100", calculation: { service: "roof", size: "1750-2500", stories: 2, shape: "gable", pitch: "moderate", material: "architectural" } });
   const pdf = await PDFDocument.load(await createCalculatorReport(lead));
   const annotations = pdf.getPage(0).node.lookup(PDFName.of("Annots"), PDFArray);
   const action = annotations.lookup(0, PDFDict).lookup(PDFName.of("A"), PDFDict);

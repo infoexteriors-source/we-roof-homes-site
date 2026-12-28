@@ -8,7 +8,7 @@ import { clientIp } from "@/lib/platform";
 export const runtime = "nodejs";
 const schema = z.object({
   firstName: z.string().trim().min(1).max(80), email: z.email().max(254),
-  phone: z.string().max(40).refine((v) => !v || (/^\+?[\d\s().-]+$/.test(v) && v.replace(/\D/g, "").length >= 10 && v.replace(/\D/g, "").length <= 15), "Enter a valid phone number"),
+  phone: z.string().max(40).refine((v) => (/^\+?[\d\s().-]+$/.test(v) && v.replace(/\D/g, "").length >= 10 && v.replace(/\D/g, "").length <= 15), "Enter a valid phone number"),
   address: z.string().trim().min(5).max(240), zip: z.string().regex(/^\d{5}$/),
   submissionId: z.string().regex(/^[\w-]{16,80}$/), consent: z.literal(true),
   website: z.string().max(200).default(""), turnstileToken: z.string().max(2048).default(""),

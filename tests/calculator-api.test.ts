@@ -36,7 +36,7 @@ test("calculator API returns success only after CRM and PDF email acceptance", a
     throw new Error("Unexpected destination");
   }) as typeof fetch;
   const valid = {
-    firstName: "Alex", email: "alex@example.com", address: "123 Example Street, Bethesda", zip: "20814",
+    firstName: "Alex", email: "alex@example.com", phone: "(240) 555-0100", address: "123 Example Street, Bethesda", zip: "20814",
     calculation: { service: "siding", size: "1750-2500", stories: 2, material: "vinyl", trim: false, shutters: false },
     turnstileToken: "test-token", submissionId: "test-request-123456789", submittedAt: "2026-10-05T12:00:00.000Z",
   };

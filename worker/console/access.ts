@@ -22,6 +22,17 @@ async function accessKeys(team: string): Promise<Jwk[]> {
   return keys;
 }
 
+/** Keys of every accepted team, merged. A team whose keys can't be fetched (an
+ *  old name just after a rename) is skipped; its earlier tokens were signed by
+ *  the same account keys, which the current name still publishes. */
+async function allAccessKeys(): Promise<Jwk[]> {
+  const out: Jwk[] = [];
+  for (const t of ACCESS_TEAMS) {
+    try { out.push(...(await accessKeys(t))); } catch { /* skip this name */ }
+  }
+  return out;
+}
+
 const b64url = (s: string) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
 
 export async function accessEmail(request: Request, allowedEmails: string[], allowedDomains: string[] = []): Promise<string | null> {
@@ -35,7 +46,7 @@ export async function accessEmail(request: Request, allowedEmails: string[], all
     const team = ACCESS_TEAMS.find((t) => claims.iss === t);
     if (!team) return null;
     if (header.alg !== "RS256") return null;
-    const jwk = (await accessKeys(team)).find((k) => k.kid === header.kid);
+    const jwk = (await allAccessKeys()).find((k) => k.kid === header.kid);
     if (!jwk) return null;
     const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
     if (!(await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64url(sig), new TextEncoder().encode(`${h}.${p}`)))) return null;

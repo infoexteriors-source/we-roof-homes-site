@@ -39,6 +39,17 @@ async function certs(team: string): Promise<Jwk[]> {
   return keys;
 }
 
+/** Keys of every accepted team, merged. A team whose keys can't be fetched (an
+ *  old name just after a rename) is skipped; its earlier tokens were signed by
+ *  the same account keys, which the current name still publishes. */
+async function allCerts(teams: string[]): Promise<Jwk[]> {
+  const out: Jwk[] = [];
+  for (const t of teams) {
+    try { out.push(...(await certs(t))); } catch { /* skip this name */ }
+  }
+  return out;
+}
+
 export interface AccessUser { email: string }
 
 /**
@@ -76,7 +87,7 @@ export async function verifyAccess(env: Env, request: Request): Promise<AccessUs
       if (!aud.includes(wantAud)) return null;
     }
 
-    const jwk = (await certs(team)).find((k) => k.kid === header.kid);
+    const jwk = (await allCerts(teams)).find((k) => k.kid === header.kid);
     if (!jwk) return null;
 
     const key = await crypto.subtle.importKey(

@@ -66,7 +66,7 @@ export default defineConfig({
       ELEVENLABS_API_KEY: bindings.secret(),
       // Access app "We Roof Homes — website updates" (setup-access.py). Not secrets.
       // The AUD pins sign-ins to THIS app, so another client's console token can't open this one.
-      ACCESS_TEAM_DOMAIN: bindings.text("wispy-bread-522a.cloudflareaccess.com"),
+      ACCESS_TEAM_DOMAIN: bindings.text("wispy-bread-522a.cloudflareaccess.com,tegora.cloudflareaccess.com"),
       ACCESS_AUD: bindings.text("14725b63fe3764ae068096fc9762b757e4587f391f04705e21358082a79d49b3"),
       CRM_WEBHOOK_SECRET: bindings.secret(),
       TURNSTILE_SECRET_KEY: bindings.secret(),

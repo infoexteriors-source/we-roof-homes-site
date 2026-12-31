@@ -4,17 +4,21 @@
  * present proves nothing, because anyone can send one. Fails closed: anything
  * unexpected returns null.
  */
-const ACCESS_TEAM = "https://wispy-bread-522a.cloudflareaccess.com";
+// Every team domain we accept, so the sign-in address can be renamed without
+// locking anyone out. Keep it to names we own: an abandoned name could be
+// registered by someone else and used to sign look-alike tokens.
+const ACCESS_TEAMS = ["https://wispy-bread-522a.cloudflareaccess.com", "https://tegora.cloudflareaccess.com"];
 
 type Jwk = JsonWebKey & { kid?: string };
-let certCache: { at: number; keys: Jwk[] } | null = null;
+const certCache = new Map<string, { at: number; keys: Jwk[] }>();
 
-async function accessKeys(): Promise<Jwk[]> {
-  if (certCache && Date.now() - certCache.at < 3600_000) return certCache.keys;
-  const r = await fetch(`${ACCESS_TEAM}/cdn-cgi/access/certs`);
+async function accessKeys(team: string): Promise<Jwk[]> {
+  const hit = certCache.get(team);
+  if (hit && Date.now() - hit.at < 3600_000) return hit.keys;
+  const r = await fetch(`${team}/cdn-cgi/access/certs`);
   if (!r.ok) throw new Error(`Access certs: HTTP ${r.status}`);
   const { keys } = (await r.json()) as { keys: Jwk[] };
-  certCache = { at: Date.now(), keys };
+  certCache.set(team, { at: Date.now(), keys });
   return keys;
 }
 
@@ -28,12 +32,13 @@ export async function accessEmail(request: Request, allowedEmails: string[], all
   try {
     const header = JSON.parse(new TextDecoder().decode(b64url(h)));
     const claims = JSON.parse(new TextDecoder().decode(b64url(p)));
+    const team = ACCESS_TEAMS.find((t) => claims.iss === t);
+    if (!team) return null;
     if (header.alg !== "RS256") return null;
-    const jwk = (await accessKeys()).find((k) => k.kid === header.kid);
+    const jwk = (await accessKeys(team)).find((k) => k.kid === header.kid);
     if (!jwk) return null;
     const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
     if (!(await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64url(sig), new TextEncoder().encode(`${h}.${p}`)))) return null;
-    if (claims.iss !== ACCESS_TEAM) return null;
     if (typeof claims.exp !== "number" || claims.exp * 1000 < Date.now()) return null;
     const email = String(claims.email || "").toLowerCase();
     return allowedEmails.includes(email) || allowedDomains.some((d) => email.endsWith("@" + d)) ? email : null;

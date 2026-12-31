@@ -64,6 +64,11 @@ export async function verifyAccess(env: Env, request: Request): Promise<AccessUs
     request.headers.get("Cf-Access-Jwt-Assertion") ||
     (request.headers.get("Cookie") || "").match(/CF_Authorization=([^;]+)/)?.[1] ||
     "";
+  // Keys come only from ACCESS_KEYS_FROM: the name(s) we hold now. An old name
+  // stays accepted as an issuer (its unexpired cookies were signed by the same
+  // account keys), but is never a key source, since anyone could register it.
+  const keyFrom = String((env as { ACCESS_KEYS_FROM?: string }).ACCESS_KEYS_FROM || "")
+    .split(",").map((t) => t.trim()).filter(Boolean);
   if (!teams.length || !token) return null;
 
   const parts = token.split(".");
@@ -87,7 +92,7 @@ export async function verifyAccess(env: Env, request: Request): Promise<AccessUs
       if (!aud.includes(wantAud)) return null;
     }
 
-    const jwk = (await allCerts(teams)).find((k) => k.kid === header.kid);
+    const jwk = (await allCerts(keyFrom.length ? keyFrom : teams)).find((k) => k.kid === header.kid);
     if (!jwk) return null;
 
     const key = await crypto.subtle.importKey(

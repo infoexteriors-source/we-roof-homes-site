@@ -7,6 +7,9 @@
 // Every team domain we accept, so the sign-in address can be renamed without
 // locking anyone out. Keep it to names we own: an abandoned name could be
 // registered by someone else and used to sign look-alike tokens.
+// Keys come only from the name we hold now. An old name above stays accepted as
+// an issuer for its unexpired cookies, but is never a key source.
+const ACCESS_KEY_TEAMS = ["https://tegora.cloudflareaccess.com"];
 const ACCESS_TEAMS = ["https://wispy-bread-522a.cloudflareaccess.com", "https://tegora.cloudflareaccess.com"];
 
 type Jwk = JsonWebKey & { kid?: string };
@@ -27,7 +30,7 @@ async function accessKeys(team: string): Promise<Jwk[]> {
  *  the same account keys, which the current name still publishes. */
 async function allAccessKeys(): Promise<Jwk[]> {
   const out: Jwk[] = [];
-  for (const t of ACCESS_TEAMS) {
+  for (const t of ACCESS_KEY_TEAMS) {
     try { out.push(...(await accessKeys(t))); } catch { /* skip this name */ }
   }
   return out;
